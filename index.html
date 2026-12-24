@@ -523,11 +523,50 @@
     .lb-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
     .lb-table th, .lb-table td { padding: 7px; border-bottom: 1px solid rgba(255,255,255,0.15); text-align: left; }
     .lb-table th { color: var(--hud-cyan); }
+
+    /* ==================== PHOTOREALISTIC FIRST-PERSON M4A1 / PISTOL OVERLAY ==================== */
+    #realistic-gun-wrap {
+      position: fixed;
+      right: -2vw;
+      bottom: -3vh;
+      width: min(68vw, 560px);
+      max-height: 58vh;
+      z-index: 5;
+      pointer-events: none;
+      display: none;
+      transform-origin: 72% 85%;
+      will-change: transform;
+    }
+
+    #realistic-gun-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.72));
+    }
+
+    #realistic-muzzle-flash {
+      position: absolute;
+      left: 3%;
+      top: 10%;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #fef08a 28%, #f97316 56%, transparent 74%);
+      opacity: 0;
+      transform: scale(0.6);
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
   </style>
 </head>
 <body>
   <video id="camera-feed" autoplay playsinline muted></video>
   <canvas id="three-canvas"></canvas>
+  <div id="realistic-gun-wrap">
+    <div id="realistic-muzzle-flash"></div>
+    <img id="realistic-gun-img" src="assets/m4a1_fps.png" alt="Realistic Tactical M4A1" />
+  </div>
   <div id="vignette-overlay"></div>
 
   <div id="downed-overlay">
@@ -1059,70 +1098,19 @@
     },
 
     buildWeapon(weapon) {
-      if (this.gunRig) this.camera.remove(this.gunRig);
-      const rig = new THREE.Group();
-
-      const gunmetal = new THREE.MeshStandardMaterial({ color: 0x262a32, metalness: 0.82, roughness: 0.30 });
-      const darkMat  = new THREE.MeshStandardMaterial({ color: 0x12151b, metalness: 0.55, roughness: 0.55 });
-      const gloveMat = new THREE.MeshStandardMaterial({ color: 0x1a1e26, metalness: 0.1, roughness: 0.85 });
-      const accentMat = new THREE.MeshBasicMaterial({ color: weapon.color });
-
-      const len = weapon.id === 'pistol' ? 0.30 : (weapon.id === 'sniper' ? 0.52 : 0.44);
-
-      // Upper receiver + Picatinny rail ridges (matches the assault rifle in uploaded screenshot!)
-      const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.064, len), gunmetal);
-      receiver.position.set(0, 0.02, -len * 0.36);
-      rig.add(receiver);
-
-      // Picatinny rail notches along top
-      for (let z = 0; z < 8; z++) {
-        const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.012, 0.018), darkMat);
-        tooth.position.set(0, 0.056, -0.02 - z * (len * 0.095));
-        rig.add(tooth);
+      if (this.gunRig) { this.camera.remove(this.gunRig); this.gunRig = null; }
+      // Use photorealistic transparent M4A1 / Tactical Pistol PNG instead of blocky 3D primitives!
+      const img = document.getElementById('realistic-gun-img');
+      const flash = document.getElementById('realistic-muzzle-flash');
+      if (img) {
+        img.src = weapon.id === 'pistol' ? 'assets/pistol_fps.png' : 'assets/m4a1_fps.png';
       }
-
-      // Rear iron-sight aperture + front sight ring
-      const rearSight = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.036, 0.028), darkMat);
-      rearSight.position.set(0, 0.072, 0.025);
-      rig.add(rearSight);
-
-      const sightGlow = new THREE.Mesh(new THREE.SphereGeometry(0.005, 6, 6), accentMat);
-      sightGlow.position.set(0, 0.074, -len * 0.82);
-      rig.add(sightGlow);
-
-      // Barrel extending forward
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.18, 10), darkMat);
-      barrel.rotation.x = Math.PI / 2;
-      barrel.position.set(0, 0.025, -len * 0.86);
-      rig.add(barrel);
-
-      // Left tactical gloved hand + tactical watch on wrist supporting foregrip (matches uploaded template!)
-      const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.050, 0.28, 10), gloveMat);
-      leftArm.position.set(-0.095, -0.11, -0.02);
-      leftArm.rotation.set(0.65, 0.25, 0.45);
-      rig.add(leftArm);
-
-      const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.035, 12), darkMat);
-      watch.position.set(-0.115, -0.14, 0.02);
-      watch.rotation.set(0.65, 0.25, 0.45);
-      rig.add(watch);
-
-      const rightHand = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.10, 0.08), gloveMat);
-      rightHand.position.set(0.032, -0.075, 0.06);
-      rig.add(rightHand);
-
-      // Muzzle Flash Starburst
-      const flash = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.09, 0),
-        new THREE.MeshBasicMaterial({ color: 0xfff3b0, transparent: true, opacity: 0 })
-      );
-      flash.position.set(0, 0.025, -len * 1.05);
-      rig.add(flash);
-      this.muzzleFlash = flash;
-
-      rig.position.set(0.04, -0.19, -0.44);
-      this.camera.add(rig);
-      this.gunRig = rig;
+      if (flash) {
+        flash.style.left = weapon.id === 'pistol' ? '14%' : '2%';
+        flash.style.top  = weapon.id === 'pistol' ? '14%' : '11%';
+      }
+      // Lightweight dummy object so existing muzzleFlash.material.opacity = 1 calls work seamlessly
+      this.muzzleFlash = { material: { opacity: 0 } };
     },
 
     spawnEnemy({ isBoss = false, isRival = false, name = 'Target', maxHP = 75, color = 0x00e5ff }) {
@@ -1212,23 +1200,32 @@
       this.camera.fov += (targetFOV - this.camera.fov) * Math.min(1, dt * 12);
       this.camera.updateProjectionMatrix();
 
-      if (this.gunRig) {
-        const tx = this.isADS ? 0.0 : 0.04;
-        const ty = this.isADS ? -0.14 : -0.19;
-        const tz = this.isADS ? -0.36 : -0.44;
-        this.gunRig.position.x += (tx - this.gunRig.position.x) * Math.min(1, dt * 14);
-        this.gunRig.position.y += (ty - this.gunRig.position.y) * Math.min(1, dt * 14);
-        this.gunRig.position.z += ((tz + this.recoil * 0.065) - this.gunRig.position.z) * Math.min(1, dt * 18);
-
-        const targetTilt = Game.reloading ? 0.65 : 0;
+      // Animate Photorealistic M4A1 / Pistol FPS Overlay (recoil kickback, breathing sway, ADS zoom & muzzle flash!)
+      const gunWrap = document.getElementById('realistic-gun-wrap');
+      const flashEl = document.getElementById('realistic-muzzle-flash');
+      if (gunWrap) {
+        gunWrap.style.display = Game.running ? 'block' : 'none';
+        const targetTilt = Game.reloading ? 1 : 0;
         this.reloadTilt += (targetTilt - this.reloadTilt) * Math.min(1, dt * 12);
-        this.gunRig.rotation.z = this.reloadTilt;
-        this.gunRig.rotation.x = this.recoil * 0.14;
+        const swayX = Math.sin(now * 0.0022) * 5;
+        const swayY = Math.cos(now * 0.0044) * 3.5;
+        const adsX = this.isADS ? -42 : 0;
+        const adsY = this.isADS ? -16 : 0;
+        const kickX = this.recoil * 26;
+        const kickY = this.recoil * 16 + this.reloadTilt * 110;
+        const kickRot = this.recoil * 6.5 - this.reloadTilt * 22;
+        const scale = this.isADS ? 1.12 : 1.0;
+        gunWrap.style.transform = `translate(${adsX + swayX + kickX}px, ${adsY + swayY + kickY}px) rotate(${kickRot}deg) scale(${scale})`;
       }
 
       if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 8);
       if (this.muzzleFlash && this.muzzleFlash.material.opacity > 0) {
         this.muzzleFlash.material.opacity = Math.max(0, this.muzzleFlash.material.opacity - dt * 16);
+      }
+      if (flashEl && this.muzzleFlash) {
+        const op = this.muzzleFlash.material.opacity;
+        flashEl.style.opacity = op;
+        flashEl.style.transform = `scale(${0.7 + op * 0.75}) rotate(${(now * 0.4) % 360}deg)`;
       }
 
       // Shells
