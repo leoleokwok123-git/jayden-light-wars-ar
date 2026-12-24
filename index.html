@@ -1159,38 +1159,40 @@
 
     spawnEnemy({ isBoss = false, isRival = false, name = 'Gold Coin', maxHP = 75, color = 0xfacc15 }) {
       const group = new THREE.Group();
-      const scale = isBoss ? 2.2 : (isRival ? 1.2 : 1.05);
+      // Half the previous size for crisp realistic coin proportions!
+      const scale = isBoss ? 1.15 : (isRival ? 0.62 : 0.52);
 
-      const goldMat = new THREE.MeshStandardMaterial({
-        color: isBoss ? 0xffd700 : 0xfacc15,
-        emissive: isBoss ? 0xb45309 : 0xca8a04,
-        emissiveIntensity: 0.45,
-        metalness: 0.88,
-        roughness: 0.18
+      if (!this.coinTex) {
+        this.coinTex = new THREE.TextureLoader().load('assets/gold_coin.png');
+      }
+
+      const edgeMat = new THREE.MeshStandardMaterial({
+        color: 0xeab308,
+        emissive: 0x713f12,
+        emissiveIntensity: 0.28,
+        metalness: 0.92,
+        roughness: 0.22
+      });
+      const faceMat = new THREE.MeshStandardMaterial({
+        map: this.coinTex,
+        emissive: 0x5c3c00,
+        emissiveIntensity: 0.22,
+        metalness: 0.55,
+        roughness: 0.28
       });
 
-      // Thick Shiny 3D Golden Coin Disc (facing upright like a real floating coin!)
-      const coinDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.11, 28), goldMat);
+      // Authentic 3D Maple Leaf 9999 Fine Gold Coin (textured on both front & back faces!)
+      const coinDisc = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.48, 0.48, 0.085, 36),
+        [edgeMat, faceMat, faceMat]
+      );
       coinDisc.rotation.x = Math.PI / 2;
       group.add(coinDisc);
 
-      // Raised Shining Outer Rim
-      const rim = new THREE.Mesh(
-        new THREE.TorusGeometry(0.47, 0.055, 12, 28),
-        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xeab308, emissiveIntensity: 0.4, metalness: 0.92, roughness: 0.15 })
-      );
-      group.add(rim);
-
-      // Embossed Golden Star Emblem on Front & Back of the Coin!
-      const starMat = new THREE.MeshBasicMaterial({ color: isBoss ? 0xef4444 : 0xfffbeb });
-      const emblem = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), starMat);
-      emblem.scale.set(1, 1, 0.45);
-      group.add(emblem);
-
-      // Glowing Outer Golden Aura Ring (spins around the coin)
+      // Subtle glowing halo ring only for Boss coin (normal coins stay clean & photorealistic!)
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.62, 0.025, 10, 28),
-        new THREE.MeshBasicMaterial({ color: isBoss ? 0xf97316 : 0xfef08a, transparent: true, opacity: 0.85 })
+        new THREE.TorusGeometry(0.56, 0.025, 10, 28),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: isBoss ? 0.85 : 0.0 })
       );
       group.add(ring);
       group.scale.setScalar(scale);
@@ -1208,7 +1210,7 @@
         score: 0, stunnedUntil: 0,
         nextShot: performance.now() + 2400 + Math.random() * 1800,
         baseAngle: worldAngle, swayPhase: Math.random() * Math.PI * 2,
-        dist, minDist: isBoss ? 3.8 : 2.3, baseY
+        dist, minDist: isBoss ? 3.5 : 2.1, baseY
       };
       group.traverse(c => { if (c.isMesh) c.userData.enemyId = enemy.id; });
       this.enemies.push(enemy);
