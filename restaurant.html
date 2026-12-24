@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Jayden's Cooking Mama 3D 餐廳 👑🍽️</title>
+  <title>Jayden's 日本料理 3D 餐廳 · Mikey & JJ 🍣🍜</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-      background: #86efac;
+      background: #fbcfe8;
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
       touch-action: none;
@@ -23,7 +23,7 @@
       z-index: 1;
     }
 
-    /* ==================== COOKING MAMA WARM HUD OVERLAY ==================== */
+    /* ==================== JAPANESE RESTAURANT HUD ==================== */
     #hud {
       position: fixed;
       inset: 0;
@@ -44,11 +44,11 @@
     }
 
     .pill {
-      background: rgba(127, 29, 29, 0.88);
-      border: 2.5px solid #fef3c7;
-      border-radius: 18px;
-      padding: 7px 13px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      background: rgba(69, 26, 3, 0.88);
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 7px 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
     .money-pill {
@@ -62,14 +62,13 @@
       box-shadow: 0 4px 14px rgba(245, 158, 11, 0.55);
     }
 
-    /* VIP Banner */
     #vip-banner {
       position: fixed;
       top: calc(max(10px, env(safe-area-inset-top)) + 60px);
       left: 50%;
       transform: translateX(-50%) scale(0.85);
-      background: linear-gradient(135deg, #f59e0b, #ec4899);
-      border: 2.5px solid #fff;
+      background: linear-gradient(135deg, #b91c1c, #f59e0b);
+      border: 2.5px solid #fef08a;
       border-radius: 99px;
       padding: 7px 18px;
       font-size: 14px;
@@ -80,13 +79,8 @@
       white-space: nowrap;
       z-index: 20;
     }
+    #vip-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
-    #vip-banner.show {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-    }
-
-    /* Center FREE Spawn Button (when $0 & empty grass plot) */
     #spawn-overlay {
       position: fixed;
       inset: 0;
@@ -102,30 +96,25 @@
 
     .spawn-btn {
       pointer-events: auto;
-      border: 3px solid #fff;
+      border: 3px solid #fef08a;
       border-radius: 99px;
       padding: 18px 30px;
       font-size: 20px;
       font-weight: 900;
       color: #fff;
-      background: linear-gradient(135deg, #ec4899, #f97316);
-      box-shadow: 0 8px 26px rgba(236, 72, 153, 0.6);
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+      box-shadow: 0 8px 26px rgba(220, 38, 38, 0.6);
       cursor: pointer;
       animation: pulse 1.4s infinite;
     }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
 
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-
-    /* Bottom Control Dock */
     #bottom-dock {
       display: none;
       flex-direction: column;
       gap: 7px;
       pointer-events: auto;
-      max-width: 760px;
+      max-width: 780px;
       width: 100%;
       margin: 0 auto;
     }
@@ -139,18 +128,35 @@
     }
 
     .floor-btn {
-      border: 2px solid #fef3c7;
+      border: 2px solid #fde68a;
       border-radius: 99px;
       padding: 5px 12px;
-      background: rgba(127, 29, 29, 0.86);
+      background: rgba(69, 26, 3, 0.86);
       color: #fff;
       font-weight: 900;
       font-size: 12px;
       cursor: pointer;
     }
-
-    .floor-btn.active { background: #ec4899; border-color: #fff; }
+    .floor-btn.active { background: #dc2626; border-color: #fff; }
     .floor-btn.locked { color: #facc15; }
+
+    .menu-strip {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+    .menu-chip {
+      flex: 0 0 auto;
+      background: rgba(69, 26, 3, 0.82);
+      border: 1.5px solid rgba(253, 230, 138, 0.6);
+      border-radius: 99px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fef3c7;
+    }
+    .menu-chip.locked { opacity: 0.4; }
 
     .action-row {
       display: grid;
@@ -159,19 +165,18 @@
     }
 
     .big-btn {
-      border: 2.5px solid #fff;
-      border-radius: 16px;
+      border: 2.5px solid #fef08a;
+      border-radius: 15px;
       padding: 11px 10px;
       font-size: 15px;
       font-weight: 900;
       color: #fff;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
-
     .big-btn:active { transform: scale(0.95); }
-    .btn-cook  { background: linear-gradient(135deg, #f97316, #ef4444); }
-    .btn-serve { background: linear-gradient(135deg, #ec4899, #db2777); }
+    .btn-cook  { background: linear-gradient(135deg, #ea580c, #dc2626); }
+    .btn-serve { background: linear-gradient(135deg, #16a34a, #0d9488); }
 
     .shop-row {
       display: flex;
@@ -182,10 +187,10 @@
 
     .shop-btn {
       flex: 0 0 auto;
-      border: 2px solid #fef3c7;
-      border-radius: 14px;
+      border: 2px solid #fde68a;
+      border-radius: 13px;
       padding: 7px 11px;
-      background: rgba(127, 29, 29, 0.86);
+      background: rgba(69, 26, 3, 0.86);
       color: #fff;
       font-weight: 800;
       font-size: 12px;
@@ -193,11 +198,10 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 96px;
+      min-width: 98px;
     }
-
-    .shop-btn.can-buy { background: linear-gradient(135deg, #16a34a, #22c55e); border-color: #fff; }
-    .shop-btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .shop-btn.can-buy { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #fff; }
+    .shop-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .coin-pop {
       position: fixed;
@@ -211,7 +215,6 @@
       animation: floatUp 0.95s ease-out forwards;
       z-index: 30;
     }
-
     @keyframes floatUp {
       0%   { opacity: 1; transform: translate(-50%, 0) scale(1.1); }
       100% { opacity: 0; transform: translate(-50%, -72px) scale(0.92); }
@@ -221,43 +224,44 @@
 <body>
   <canvas id="scene-canvas"></canvas>
 
-  <div id="vip-banner">👑 VIP 貴賓光臨！3 倍金幣！VIP ARRIVED!</div>
+  <div id="vip-banner">👑 VIP Mikey / JJ 貴賓光臨！3 倍金幣！</div>
 
   <!-- Empty Plot FREE Spawn Overlay -->
   <div id="spawn-overlay">
-    <div style="background:rgba(127,29,29,0.9); padding:14px 20px; border-radius:20px; margin-bottom:14px; border:2.5px solid #fef3c7;">
-      <div style="font-size:20px; font-weight:900;">👩‍🍳 Cooking Mama 風格 3D 餐廳！</div>
-      <div style="font-size:12px; color:#fef08a; margin-top:3px;">You start with $0 · Tap FREE to open Floor 1 of your Café!</div>
+    <div style="background:rgba(69,26,3,0.9); padding:15px 22px; border-radius:20px; margin-bottom:14px; border:2.5px solid #fde68a;">
+      <div style="font-size:20px; font-weight:900;">🏮 Mikey & JJ 日本料理 3D 餐廳！</div>
+      <div style="font-size:12px; color:#fef08a; margin-top:3px;">You start with $0 · Tap FREE to open Floor 1 of your Japanese Restaurant!</div>
     </div>
     <button class="spawn-btn" onclick="Game.spawnFreeRestaurant()">
-      🏪 免費建立 3D 餐廳 (Floor 1)<br /><span style="font-size:12px;">SPAWN COOKING MAMA CAFÉ · FREE!</span>
+      🏮 免費建立日本餐廳 (Floor 1)<br /><span style="font-size:12px;">SPAWN JAPANESE RESTAURANT · FREE!</span>
     </button>
   </div>
 
   <div id="hud">
-    <!-- Top Info Bar -->
     <div class="top-bar">
       <div class="pill">
-        <div style="font-size:15px; font-weight:900;">👩‍🍳 Jayden 幸福餐廳 · Lv.<span id="ui-lv">1</span></div>
+        <div style="font-size:15px; font-weight:900;">🏮 Jayden 日本料理 · Lv.<span id="ui-lv">1</span></div>
         <div style="font-size:11px; color:#fef08a; font-weight:700;">
-          👨‍🍳廚師:<span id="ui-cooks">0</span> · 🧑‍💼侍應:<span id="ui-waiters">0</span> · 👑VIP:<span id="ui-vip-lv">Lv.1</span> · 🍽️出餐:<span id="ui-plates">0</span>/8
+          🐢Mikey廚師:<span id="ui-cooks">0</span> · 👦JJ侍應:<span id="ui-waiters">0</span> · 👑VIP:<span id="ui-vip-lv">Lv.1</span> · 🍣出餐:<span id="ui-plates">0</span>/8
         </div>
       </div>
       <div class="money-pill">💰 $<span id="ui-money">0</span></div>
     </div>
 
-    <!-- Bottom Controls -->
     <div id="bottom-dock">
       <div class="floor-row">
         <div id="floor-tabs" style="display:flex; gap:6px;"></div>
-        <div style="font-size:11px; background:rgba(127,29,29,0.82); border:1.5px solid #fef3c7; padding:4px 10px; border-radius:99px; color:#fef08a; font-weight:800;">
-          👆 滑動旋轉 3D 餐廳
+        <div style="font-size:11px; background:rgba(69,26,3,0.82); border:1.5px solid #fde68a; padding:4px 10px; border-radius:99px; color:#fef08a; font-weight:800;">
+          🪜 客人會行樓梯上 2F/3F · 滑動旋轉地圖
         </div>
       </div>
 
+      <!-- Authentic Japanese Menu Strip -->
+      <div class="menu-strip" id="menu-strip"></div>
+
       <div class="action-row">
-        <button class="big-btn btn-cook" onclick="Game.cookDish(false)">🍳 煮嘢食 · COOK</button>
-        <button class="big-btn btn-serve" onclick="Game.serveManual()">🍽️ 攞碟送餐 · SERVE</button>
+        <button class="big-btn btn-cook" onclick="Game.cookDish(false)">🍣 整日本料理 · COOK</button>
+        <button class="big-btn btn-serve" onclick="Game.serveManual()">🍱 上菜送餐 · SERVE</button>
       </div>
 
       <div class="shop-row" id="shop-row"></div>
@@ -267,8 +271,17 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
   /* ============================================================================
-     1. CHEERFUL SOUND EFFECTS
+     1. JAPANESE RESTAURANT MENU & SOUND EFFECTS
      ============================================================================ */
+  const JP_MENU = [
+    { id: 'sushi',   emoji: '🍣', zh: '三文魚壽司', en: 'Sushi',      price: 25,  lv: 1 },
+    { id: 'ramen',   emoji: '🍜', zh: '豚骨拉麵',   en: 'Ramen',      price: 40,  lv: 1 },
+    { id: 'tempura', emoji: '🍤', zh: '黃金天婦羅', en: 'Tempura',    price: 65,  lv: 2 },
+    { id: 'curry',   emoji: '🍛', zh: '炸豬排咖喱', en: 'Katsu Curry',price: 95,  lv: 3 },
+    { id: 'bento',   emoji: '🍱', zh: '豪華便當',   en: 'Bento Box',  price: 145, lv: 4 },
+    { id: 'wagyu',   emoji: '🥩', zh: '頂級A5和牛', en: 'A5 Wagyu',   price: 240, lv: 5 }
+  ];
+
   const SFX = {
     ctx: null,
     play(f1, f2, dur = 0.14) {
@@ -290,96 +303,99 @@
   };
 
   /* ============================================================================
-     2. COOKING MAMA ISOMETRIC 3D RESTAURANT WORLD
-        - Crisp Grey/White Checkered Floor
-        - Deep Burgundy Walls + Cream Wood Trim + White Gridded French Windows
-        - Rainbow Red/Green/Blue/Yellow/Pink Buffet Stations + Silver Cloche Domes
-        - Mama in Pink Polka-Dot Headscarf + Cake Display + Salad Bar + Blue Sink
-        - Red Diner Chairs + Wooden Tables + Cute Chibi Characters & Golden VIPs!
+     2. THREE.JS JAPANESE 3D RESTAURANT WORLD
+        - Hinoki Wood & Tatami Floors + Shoji Paper Sliding Doors
+        - Glowing Red/White Japanese Paper Lanterns (Chōchin) + Navy Noren Curtain
+        - Sushi Counter + Sakura Cherry Blossom Trees Outside
+        - REAL 3D WOODEN STAIRCASES connecting 1F -> 2F -> 3F!
+        - Mikey (Green Turtle w/ Shell!) & JJ (Brown Spiky Hair + White Hoodie!)
      ============================================================================ */
   const World = {
     scene: null, camera: null, renderer: null,
     restaurantGroup: null,
     grassPlot: null,
-    checkerTex: null,
-    camAngle: 0.72,   // Classic Cooking Mama isometric corner angle!
-    camPitch: 0.66,
-    camDist: 18.2,
+    tatamiTex: null,
+    camAngle: 0.68,
+    camPitch: 0.62,
+    camDist: 19.0,
     dragging: false,
     lastPtr: { x: 0, y: 0 },
+    floorH: 4.4,
+
+    // Staircase anchor on right-back side (x = 4.9, z = -3.8 -> 0.8)
+    stairBottom: { x: 4.9, z:  1.0 },
+    stairTop:    { x: 4.9, z: -3.4 },
 
     tableSlots: [
-      { x: -1.6, z:  0.8 },
-      { x:  1.4, z:  0.8 },
-      { x: -1.6, z:  3.6 },
-      { x:  1.4, z:  3.6 },
-      { x: -4.2, z:  3.6 },
-      { x:  4.2, z:  3.6 }
+      { x: -3.2, z:  0.8 },
+      { x:  0.4, z:  0.8 },
+      { x: -3.2, z:  3.6 },
+      { x:  0.4, z:  3.6 },
+      { x:  3.2, z:  3.6 },
+      { x: -5.0, z:  2.2 }
     ],
 
-    makeCheckerTexture() {
+    makeTatamiWoodTexture() {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
-      const tiles = 12;
-      const step = c.width / tiles;
-      for (let y = 0; y < tiles; y++) {
-        for (let x = 0; x < tiles; x++) {
-          ctx.fillStyle = (x + y) % 2 === 0 ? '#f1f5f9' : '#64748b';
-          ctx.fillRect(x * step, y * step, step, step);
-        }
+      // Warm Hinoki Cedar Wood Planks
+      ctx.fillStyle = '#e7c89b';
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#c59b65';
+      ctx.lineWidth = 2;
+      for (let y = 0; y < 512; y += 32) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
       }
-      const tex = new THREE.CanvasTexture(c);
-      tex.magFilter = THREE.NearestFilter;
-      return tex;
+      // Woven Green-Bordered Tatami Mat Area in Dining Zone
+      ctx.fillStyle = '#d9e3a8';
+      ctx.fillRect(42, 175, 340, 290);
+      ctx.strokeStyle = '#166534';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(42, 175, 340, 290);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(212, 175); ctx.lineTo(212, 465);
+      ctx.moveTo(42, 320); ctx.lineTo(382, 320);
+      ctx.stroke();
+      return new THREE.CanvasTexture(c);
     },
 
     init() {
       const canvas = document.getElementById('scene-canvas');
       this.scene = new THREE.Scene();
-      this.scene.background = new THREE.Color(0x86efac); // Bright Cooking Mama sunny garden!
-      this.checkerTex = this.makeCheckerTexture();
+      this.scene.background = new THREE.Color(0xfce7f3); // Soft Sakura Spring Sky!
+      this.tatamiTex = this.makeTatamiWoodTexture();
 
-      this.camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      this.camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 120);
       this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
       this.renderer.setSize(window.innerWidth, window.innerHeight);
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       this.renderer.shadowMap.enabled = true;
 
-      // Bright cheerful Cooking Mama daylight
-      this.scene.add(new THREE.AmbientLight(0xfffbeb, 0.85));
-      const sun = new THREE.DirectionalLight(0xffffff, 0.95);
+      this.scene.add(new THREE.AmbientLight(0xfff7ed, 0.85));
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.0);
       sun.position.set(14, 24, 16);
       sun.castShadow = true;
       this.scene.add(sun);
 
-      // Garden Lawn + White Picket Fence
+      // Zen Garden Grass + Gravel Stepping Path
       const grass = new THREE.Mesh(
-        new THREE.PlaneGeometry(65, 65),
+        new THREE.PlaneGeometry(70, 70),
         new THREE.MeshLambertMaterial({ color: 0x65a30d })
       );
       grass.rotation.x = -Math.PI / 2;
-      grass.receiveShadow = true;
       this.scene.add(grass);
 
-      // White Garden Fence behind the café (just like the Cooking Mama screenshot!)
-      const fenceMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-      for (let i = -8; i <= 8; i += 1.6) {
-        const post1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.3, 0.22), fenceMat);
-        post1.position.set(i, 0.65, -7.2);
-        this.scene.add(post1);
-        const post2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.3, 0.22), fenceMat);
-        post2.position.set(-7.6, 0.65, i * 0.8);
-        this.scene.add(post2);
-      }
-      const rail1 = new THREE.Mesh(new THREE.BoxGeometry(17, 0.16, 0.14), fenceMat);
-      rail1.position.set(0, 1.0, -7.2);
-      this.scene.add(rail1);
+      // Pink Sakura Cherry Blossom Trees around the Japanese Restaurant!
+      [[-9.5, -6.5], [9.5, -6.5], [-9.8, 3.5], [10.0, 4.5]].forEach(([sx, sz]) => {
+        this.scene.add(this.makeSakuraTree(sx, sz));
+      });
 
-      // Glowing Empty Plot Pad before spawning
+      // Empty Plot Pad
       this.grassPlot = new THREE.Mesh(
-        new THREE.BoxGeometry(12.2, 0.14, 11.4),
-        new THREE.MeshLambertMaterial({ color: 0xf472b6, emissive: 0xdb2777, emissiveIntensity: 0.35 })
+        new THREE.BoxGeometry(12.8, 0.14, 11.4),
+        new THREE.MeshLambertMaterial({ color: 0xdc2626, emissive: 0x991b1b, emissiveIntensity: 0.35 })
       );
       this.grassPlot.position.set(0, 0.07, 0.2);
       this.scene.add(this.grassPlot);
@@ -387,7 +403,7 @@
       this.restaurantGroup = new THREE.Group();
       this.scene.add(this.restaurantGroup);
 
-      // Touch & mouse orbit drag
+      // Touch & mouse orbit controls
       canvas.addEventListener('pointerdown', (e) => {
         this.dragging = true;
         this.lastPtr = { x: e.clientX, y: e.clientY };
@@ -398,7 +414,7 @@
         const dy = e.clientY - this.lastPtr.y;
         this.lastPtr = { x: e.clientX, y: e.clientY };
         this.camAngle -= dx * 0.007;
-        this.camPitch = Math.max(0.32, Math.min(1.12, this.camPitch + dy * 0.005));
+        this.camPitch = Math.max(0.28, Math.min(1.12, this.camPitch + dy * 0.005));
       });
       window.addEventListener('pointerup', () => { this.dragging = false; });
 
@@ -409,321 +425,361 @@
       });
     },
 
-    makeFrenchWindow() {
+    makeSakuraTree(x, z) {
       const g = new THREE.Group();
-      const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(1.35, 1.85, 0.14),
-        new THREE.MeshLambertMaterial({ color: 0xffffff })
+      g.position.set(x, 0, z);
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.42, 2.8, 8),
+        new THREE.MeshLambertMaterial({ color: 0x5c3a21 })
       );
-      g.add(frame);
-      const glass = new THREE.Mesh(
-        new THREE.BoxGeometry(1.12, 1.62, 0.16),
-        new THREE.MeshBasicMaterial({ color: 0xdbeafe })
-      );
-      g.add(glass);
-      // White window muntin grid bars
-      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.66, 0.19), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-      const hBar1 = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.08, 0.19), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-      hBar1.position.y = 0.26;
-      const hBar2 = hBar1.clone();
-      hBar2.position.y = -0.26;
-      g.add(vBar, hBar1, hBar2);
-      return g;
-    },
-
-    makeFlowerBox(x, y, z) {
-      const g = new THREE.Group();
-      g.position.set(x, y, z);
-      const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.9), new THREE.MeshLambertMaterial({ color: 0xb45309 }));
-      box.position.y = 0.28;
-      g.add(box);
-      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), new THREE.MeshLambertMaterial({ color: 0x22c55e }));
-      bush.position.y = 0.65;
-      g.add(bush);
-      const flColors = [0xfef08a, 0xf472b6, 0xf97316, 0xffffff];
-      flColors.forEach((col, i) => {
-        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: col }));
-        fl.position.set(Math.cos(i * 1.57) * 0.24, 0.96, Math.sin(i * 1.57) * 0.24);
-        g.add(fl);
+      trunk.position.y = 1.4;
+      g.add(trunk);
+      const pinkMat = new THREE.MeshLambertMaterial({ color: 0xf9a8d4 });
+      [[0, 3.2, 0, 1.5], [-0.9, 2.7, 0.5, 1.1], [0.9, 2.8, -0.4, 1.15]].forEach(([bx, by, bz, r]) => {
+        const b = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), pinkMat);
+        b.position.set(bx, by, bz);
+        g.add(b);
       });
       return g;
     },
 
-    /* Builds the Cooking Mama Café Floor! */
+    makeShojiPanel() {
+      const g = new THREE.Group();
+      const wood = new THREE.MeshLambertMaterial({ color: 0x78350f });
+      const paper = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.3, 0.12), wood));
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(1.56, 2.06, 0.14), paper));
+      // Shoji Wooden Lattice Grid
+      [-0.4, 0.4].forEach(lx => {
+        const v = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.08, 0.16), wood);
+        v.position.x = lx; g.add(v);
+      });
+      [-0.5, 0, 0.5].forEach(ly => {
+        const h = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.06, 0.16), wood);
+        h.position.y = ly; g.add(h);
+      });
+      return g;
+    },
+
+    makeLantern(x, y, z, color = 0xef4444) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      const body = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 12, 10),
+        new THREE.MeshBasicMaterial({ color })
+      );
+      body.scale.set(0.85, 1.25, 0.85);
+      g.add(body);
+      const capMat = new THREE.MeshLambertMaterial({ color: 0x1c1917 });
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 10), capMat);
+      top.position.y = 0.40;
+      const bot = top.clone(); bot.position.y = -0.40;
+      g.add(top, bot);
+      return g;
+    },
+
+    /* Builds 3D Wooden Staircase connecting Floor N -> Floor N+1! */
+    buildStaircase(fromFloor) {
+      const g = new THREE.Group();
+      const yBase = (fromFloor - 1) * this.floorH + 0.26;
+      const steps = 11;
+      const woodMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
+      const railMat = new THREE.MeshLambertMaterial({ color: 0xb91c1c });
+
+      for (let i = 0; i < steps; i++) {
+        const t = i / steps;
+        const step = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.24, 0.48), woodMat);
+        step.position.set(
+          this.stairBottom.x,
+          yBase + t * this.floorH + 0.18,
+          this.stairBottom.z + (this.stairTop.z - this.stairBottom.z) * t
+        );
+        g.add(step);
+      }
+      // Red Torii-style Handrail
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 6.2), railMat);
+      rail.position.set(this.stairBottom.x - 0.82, yBase + this.floorH * 0.5 + 0.75, (this.stairBottom.z + this.stairTop.z) * 0.5);
+      rail.rotation.x = Math.atan2(this.floorH, Math.abs(this.stairTop.z - this.stairBottom.z));
+      g.add(rail);
+
+      this.restaurantGroup.add(g);
+    },
+
+    /* Builds an Authentic Japanese Restaurant Floor! */
     buildFloorStructure(floorIndex) {
-      const yBase = (floorIndex - 1) * 4.4;
+      const yBase = (floorIndex - 1) * this.floorH;
       const g = new THREE.Group();
       g.position.y = yBase;
 
-      // 1. Crisp Grey & White Checkered Floor!
+      // 1. Hinoki Wood & Green-Bordered Tatami Floor
       const floorMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(12.6, 0.26, 11.6),
-        new THREE.MeshLambertMaterial({ map: this.checkerTex })
+        new THREE.BoxGeometry(13.0, 0.26, 11.4),
+        new THREE.MeshLambertMaterial({ map: this.tatamiTex })
       );
       floorMesh.position.set(0, 0.13, 0.2);
-      floorMesh.receiveShadow = true;
       g.add(floorMesh);
 
-      // 2. Deep Burgundy Wine-Red Back & Left Walls + Cream Wood Trim!
-      const wallColor = floorIndex === 1 ? 0x7f1d1d : (floorIndex === 2 ? 0x1e3a8a : 0x581c87);
-      const wallMat = new THREE.MeshLambertMaterial({ color: wallColor });
-      const trimMat = new THREE.MeshLambertMaterial({ color: 0xfef3c7 });
+      // 2. Dark Cedar Beams & Cream Plaster Walls + Shoji Sliding Screens
+      const wallMat = new THREE.MeshLambertMaterial({ color: 0x451a03 });
+      const creamMat = new THREE.MeshLambertMaterial({ color: 0xfef3c7 });
 
-      // Back Wall (z = -5.5)
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(12.6, 3.1, 0.35), wallMat);
-      backWall.position.set(0, 1.78, -5.5);
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(13.0, 3.2, 0.32), creamMat);
+      backWall.position.set(0, 1.82, -5.45);
       g.add(backWall);
-      const backTrimTop = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.26, 0.45), trimMat);
-      backTrimTop.position.set(0, 3.38, -5.5);
-      g.add(backTrimTop);
 
-      // Left Wall (x = -6.2)
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.1, 11.6), wallMat);
-      leftWall.position.set(-6.2, 1.78, 0.2);
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.2, 11.4), creamMat);
+      leftWall.position.set(-6.35, 1.82, 0.2);
       g.add(leftWall);
-      const leftTrimTop = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.26, 11.8), trimMat);
-      leftTrimTop.position.set(-6.2, 3.38, 0.2);
-      g.add(leftTrimTop);
 
-      // White Gridded French Windows along Back & Left Walls
-      [-2.2, 1.0, 4.2].forEach(wx => {
-        const w = this.makeFrenchWindow();
-        w.position.set(wx, 2.05, -5.28);
-        g.add(w);
+      // Dark Wood Beams Top & Bottom
+      const topBeam = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.28, 0.42), wallMat);
+      topBeam.position.set(0, 3.45, -5.45);
+      g.add(topBeam);
+
+      // Shoji Paper Screens on Walls
+      [-2.2, 0.6, 3.4].forEach(sx => {
+        const s = this.makeShojiPanel();
+        s.position.set(sx, 1.85, -5.24);
+        g.add(s);
       });
-      [-2.4, 1.4].forEach(wz => {
-        const w = this.makeFrenchWindow();
-        w.rotation.y = Math.PI / 2;
-        w.position.set(-5.98, 2.05, wz);
-        g.add(w);
-      });
-
-      // Cute Blue Wall Clock on Left Wall!
-      const clock = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 16), new THREE.MeshLambertMaterial({ color: 0x93c5fd }));
-      clock.rotation.z = Math.PI / 2;
-      clock.position.set(-5.96, 2.55, -0.5);
-      g.add(clock);
-
-      // Wooden Entrance Doorway in Back-Left Corner
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.4, 0.2), new THREE.MeshLambertMaterial({ color: 0x92400e }));
-      door.position.set(-4.6, 1.45, -5.26);
-      g.add(door);
-
-      // 3. COOKING MAMA RAINBOW BUFFET SERVING STATIONS + SILVER CLOCHE DOMES!
-      const rainbowColors = [0xef4444, 0x22c55e, 0x0ea5e9, 0xfacc15, 0xe879f9];
-      const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.72, roughness: 0.22 });
-      rainbowColors.forEach((col, i) => {
-        const sx = -2.2 + i * 1.75;
-        const station = new THREE.Mesh(
-          new THREE.BoxGeometry(1.62, 1.08, 1.25),
-          new THREE.MeshLambertMaterial({ color: col })
-        );
-        station.position.set(sx, 0.78, -4.45);
-        g.add(station);
-
-        // Gleaming Silver Cloche Dish Cover Dome on top!
-        const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 16), silverMat);
-        tray.position.set(sx, 1.35, -4.45);
-        g.add(tray);
-
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.54, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), silverMat);
-        dome.position.set(sx, 1.36, -4.45);
-        g.add(dome);
-
-        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), silverMat);
-        knob.position.set(sx, 1.94, -4.45);
-        g.add(knob);
+      [-2.0, 1.4].forEach(sz => {
+        const s = this.makeShojiPanel();
+        s.rotation.y = Math.PI / 2;
+        s.position.set(-6.12, 1.85, sz);
+        g.add(s);
       });
 
-      // 4. Floor 1 Signature Props: Cake Showcase, Salad Bar, Blue Sink & Mama at Register!
+      // Glowing Red & White Japanese Paper Lanterns (提燈)!
+      [-4.2, -1.0, 2.2, 5.2].forEach((lx, i) => {
+        g.add(this.makeLantern(lx, 3.15, -4.9, i % 2 === 0 ? 0xef4444 : 0xfef08a));
+      });
+
+      // 3. Floor 1 Entrance Noren Curtain + Hinoki Wood Sushi Counter!
       if (floorIndex === 1) {
-        // Cake & Pastry Display Case (Left-Back)
-        const cakeCase = new THREE.Mesh(
-          new THREE.BoxGeometry(1.3, 1.5, 2.3),
-          new THREE.MeshLambertMaterial({ color: 0xf9a8d4 })
+        // Navy Blue Noren Curtain over Entrance Doorway (Back-Left)
+        const norenMat = new THREE.MeshLambertMaterial({ color: 0x1e3a8a });
+        for (let n = 0; n < 3; n++) {
+          const flap = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.92, 0.08), norenMat);
+          flap.position.set(-5.1 + n * 0.58, 2.45, -5.18);
+          g.add(flap);
+        }
+
+        // Authentic Hinoki Wood Sushi & Ramen Bar Counter
+        const counter = new THREE.Mesh(
+          new THREE.BoxGeometry(7.2, 1.05, 1.15),
+          new THREE.MeshLambertMaterial({ color: 0xd97706 })
         );
-        cakeCase.position.set(-5.2, 1.0, -2.5);
-        g.add(cakeCase);
-        // Colorful Cakes inside!
-        [0x78350f, 0xffffff, 0xfef08a, 0xf43f5e].forEach((c, idx) => {
-          const cake = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.24, 12), new THREE.MeshLambertMaterial({ color: c }));
-          cake.position.set(-5.05, 1.9, -3.2 + idx * 0.52);
-          g.add(cake);
+        counter.position.set(-0.6, 0.78, -2.55);
+        g.add(counter);
+
+        // Glass Sushi Display Case on Counter
+        const glassCase = new THREE.Mesh(
+          new THREE.BoxGeometry(3.2, 0.45, 0.58),
+          new THREE.MeshLambertMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.65 })
+        );
+        glassCase.position.set(-2.0, 1.52, -2.55);
+        g.add(glassCase);
+
+        // Japanese Kitchen Stoves behind Counter
+        [-2.8, -0.6, 1.6].forEach(kx => {
+          const stove = new THREE.Mesh(
+            new THREE.BoxGeometry(1.5, 1.0, 1.0),
+            new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.55, roughness: 0.3 })
+          );
+          stove.position.set(kx, 0.75, -4.45);
+          g.add(stove);
+          const flame = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 12), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+          flame.position.set(kx, 1.28, -4.45);
+          g.add(flame);
         });
+      }
 
-        // Stainless Steel Salad Bar (Left-Front)
-        const saladBase = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.95, 2.6), new THREE.MeshLambertMaterial({ color: 0x991b1b }));
-        saladBase.position.set(-5.1, 0.72, 1.1);
-        g.add(saladBase);
-        const saladTop = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 2.7), silverMat);
-        saladTop.position.set(-5.1, 1.24, 1.1);
-        g.add(saladTop);
-        [0x4ade80, 0xfacc15, 0xfb923c].forEach((c, idx) => {
-          const pan = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.62), new THREE.MeshBasicMaterial({ color: c }));
-          pan.position.set(-5.1, 1.35, 0.35 + idx * 0.75);
-          g.add(pan);
-        });
-
-        // Light-Blue Kitchen Sink & Prep Counter (Right-Front, just like Cooking Mama!)
-        const sinkMat = new THREE.MeshLambertMaterial({ color: 0xbae6fd });
-        const sinkCounter = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 2.8), sinkMat);
-        sinkCounter.position.set(5.3, 0.75, 1.4);
-        g.add(sinkCounter);
-        const basin = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 1.0), new THREE.MeshLambertMaterial({ color: 0x7dd3fc }));
-        basin.position.set(5.3, 1.28, 1.9);
-        g.add(basin);
-
-        // Flower Planter Boxes & Potted Plant
-        g.add(this.makeFlowerBox(-2.8, 0.26, 5.4));
-        g.add(this.makeFlowerBox( 2.8, 0.26, 5.4));
-
-        // Mama standing happily at the Wooden Cash Register!
-        const mama = this.make3DCharacter({ role: 'mama' });
-        mama.position.set(-3.4, 0.26, -4.5);
-        g.add(mama);
+      // If Floor 2 or 3 is unlocked, automatically build the 3D Wooden Staircase up to it!
+      if (floorIndex > 1) {
+        this.buildStaircase(floorIndex - 1);
       }
 
       this.restaurantGroup.add(g);
       return g;
     },
 
-    /* Warm Golden-Wood Dining Table + Bright Red Cushioned Diner Chairs! */
+    /* Japanese Low Wooden Dining Table + Red Zabuton Cushions! */
     make3DTable(x, z, floorIndex) {
       const g = new THREE.Group();
-      const yBase = (floorIndex - 1) * 4.4;
+      const yBase = (floorIndex - 1) * this.floorH;
       g.position.set(x, yBase + 0.26, z);
 
-      const woodTop = new THREE.MeshLambertMaterial({ color: 0xd97706 });
-      const woodLeg = new THREE.MeshLambertMaterial({ color: 0x78350f });
-      const top = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.16, 1.35), woodTop);
-      top.position.y = 0.86;
+      const woodMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.14, 1.3), woodMat);
+      top.position.y = 0.72;
       g.add(top);
 
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.85, 10), woodLeg);
-      leg.position.y = 0.42;
-      g.add(leg);
+      // 4 Traditional Square Legs
+      [[-0.68, -0.52], [0.68, -0.52], [-0.68, 0.52], [0.68, 0.52]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.7, 0.12), woodMat);
+        leg.position.set(lx, 0.35, lz);
+        g.add(leg);
+      });
 
-      // 2 Bright Red Diner Chairs with Backrests!
-      const redChair = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
+      // 2 Bright Red Japanese Zabuton Floor Cushions!
+      const cushionMat = new THREE.MeshLambertMaterial({ color: 0xdc2626 });
       [-1.08, 1.08].forEach(cx => {
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.44, 0.62), redChair);
-        seat.position.set(cx, 0.24, 0);
-        g.add(seat);
-        const back = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.62), redChair);
-        back.position.set(cx + (cx < 0 ? -0.26 : 0.26), 0.56, 0);
-        g.add(back);
+        const zc = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.18, 0.66), cushionMat);
+        zc.position.set(cx, 0.1, 0);
+        g.add(zc);
       });
 
       this.restaurantGroup.add(g);
       return g;
     },
 
-    /* Colorful Plated Cooking Mama Dish! */
-    make3DFoodPlate(level = 1) {
+    /* Authentic 3D Japanese Food Models (Sushi, Ramen, Tempura, Curry, Bento, A5 Wagyu!) */
+    make3DJapaneseDish(dishId) {
       const g = new THREE.Group();
-      const plate = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.36, 0.30, 0.06, 16),
-        new THREE.MeshLambertMaterial({ color: 0xffffff })
-      );
-      g.add(plate);
-
-      const foodPalette = [0xf97316, 0xef4444, 0xfacc15, 0xd97706, 0xf472b6];
-      const food = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.25, 0.27, 0.16, 14),
-        new THREE.MeshLambertMaterial({ color: foodPalette[(level - 1) % foodPalette.length] })
-      );
-      food.position.y = 0.11;
-      g.add(food);
-
-      const garnish = new THREE.Mesh(
-        new THREE.SphereGeometry(0.08, 8, 8),
-        new THREE.MeshBasicMaterial({ color: 0x22c55e })
-      );
-      garnish.position.set(0.06, 0.22, 0.04);
-      g.add(garnish);
+      if (dishId === 'sushi') {
+        // Wooden Geta Board + 3 Salmon Nigiri!
+        const board = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.08, 0.46), new THREE.MeshLambertMaterial({ color: 0xd97706 }));
+        g.add(board);
+        [-0.2, 0, 0.2].forEach(sx => {
+          const rice = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.26), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+          rice.position.set(sx, 0.09, 0);
+          const salmon = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.30), new THREE.MeshLambertMaterial({ color: 0xf97316 }));
+          salmon.position.set(sx, 0.16, 0);
+          g.add(rice, salmon);
+        });
+      } else if (dishId === 'ramen') {
+        // Red & Black Ramen Bowl + Golden Broth + Pink Narutomaki!
+        const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.20, 0.24, 14), new THREE.MeshLambertMaterial({ color: 0xb91c1c }));
+        bowl.position.y = 0.12;
+        const broth = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.04, 14), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
+        broth.position.y = 0.23;
+        const naruto = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 10), new THREE.MeshBasicMaterial({ color: 0xf472b6 }));
+        naruto.position.set(0.08, 0.26, 0);
+        g.add(bowl, broth, naruto);
+      } else if (dishId === 'bento') {
+        // Black & Red Compartmentalized Bento Box!
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.54), new THREE.MeshLambertMaterial({ color: 0x1c1917 }));
+        box.position.y = 0.07;
+        const rice = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.42), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+        rice.position.set(-0.16, 0.12, 0);
+        const meat = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.42), new THREE.MeshLambertMaterial({ color: 0xb45309 }));
+        meat.position.set(0.16, 0.12, 0);
+        g.add(box, rice, meat);
+      } else if (dishId === 'wagyu') {
+        // Sizzling Black Cast-Iron Plate + A5 Wagyu Steak!
+        const iron = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.06, 0.52), new THREE.MeshLambertMaterial({ color: 0x18181b }));
+        const steak = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.32), new THREE.MeshLambertMaterial({ color: 0x7f1d1d }));
+        steak.position.y = 0.10;
+        const gold = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.14), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        gold.position.y = 0.18;
+        g.add(iron, steak, gold);
+      } else {
+        // Tempura / Katsu Curry Plate
+        const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.06, 16), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+        const food = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.26, 0.15, 14),
+          new THREE.MeshLambertMaterial({ color: dishId === 'curry' ? 0x92400e : 0xfacc15 })
+        );
+        food.position.y = 0.10;
+        g.add(plate, food);
+      }
       return g;
     },
 
-    /* Cute Chibi Big-Headed Cooking Mama Character (Mama, Chef, Waiter, Customer, Golden VIP!) */
-    make3DCharacter({ role = 'customer', isVIP = false }) {
+    /* MIKEY (Cute Green Turtle w/ Shell!) & JJ (Brown Spiky Hair + White Hoodie!) */
+    makeMikeyOrJJ({ character = 'mikey', role = 'customer', isVIP = false }) {
       const g = new THREE.Group();
+      const isMikey = character === 'mikey';
 
-      const shirtColor = role === 'mama' ? 0xfacc15
-        : (role === 'cooker' ? 0xffffff
-        : (role === 'waiter' ? 0x0284c7
-        : (isVIP ? 0x9333ea : [0xec4899, 0x3b82f6, 0x10b981, 0xf97316, 0x8b5cf6][Math.floor(Math.random() * 5)])));
+      if (isMikey) {
+        // MIKEY: Bright Green Turtle Body + Cream Belly + Rounded Green Turtle Shell!
+        const greenMat = new THREE.MeshLambertMaterial({ color: 0x22c55e });
+        const bellyMat = new THREE.MeshLambertMaterial({ color: 0xfef3c7 });
+        const shellMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
 
-      // Cute Chibi Body
-      const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.22, 0.30, 0.62, 12),
-        new THREE.MeshLambertMaterial({ color: shirtColor })
-      );
-      body.position.y = 0.52;
-      g.add(body);
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.66, 0.36), greenMat);
+        torso.position.y = 0.62;
+        g.add(torso);
 
-      // Big Cute Chibi Head!
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.36, 16, 14),
-        new THREE.MeshLambertMaterial({ color: 0xffedd5 })
-      );
-      head.position.y = 1.15;
-      g.add(head);
+        const belly = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.50, 0.06), bellyMat);
+        belly.position.set(0, 0.60, 0.18);
+        g.add(belly);
 
-      // Cute Eyes
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1e293b });
-      [-0.12, 0.12].forEach(ex => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
-        eye.position.set(ex, 1.16, 0.33);
-        g.add(eye);
+        // Iconic Turtle Shell on Mikey's back!
+        const shell = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), shellMat);
+        shell.scale.set(0.95, 1.1, 0.65);
+        shell.position.set(0, 0.64, -0.22);
+        g.add(shell);
+
+        // Big Cute Green Turtle Head
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.50, 0.52), greenMat);
+        head.position.y = 1.24;
+        g.add(head);
+      } else {
+        // JJ: White Zip Hoodie over Blue Shirt + Dark Pants + Brown Spiky Hair!
+        const hoodieMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+        const blueShirt = new THREE.MeshLambertMaterial({ color: 0x2563eb });
+        const skinMat   = new THREE.MeshLambertMaterial({ color: 0xffedd5 });
+        const hairMat   = new THREE.MeshLambertMaterial({ color: 0x5c3a21 });
+
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.66, 0.34), hoodieMat);
+        torso.position.y = 0.62;
+        g.add(torso);
+
+        const innerShirt = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.56, 0.06), blueShirt);
+        innerShirt.position.set(0, 0.62, 0.16);
+        g.add(innerShirt);
+
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.50, 0.50), skinMat);
+        head.position.y = 1.24;
+        g.add(head);
+
+        // Spiky Brown Hair for JJ!
+        const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, 0.55), hairMat);
+        hairTop.position.y = 1.48;
+        g.add(hairTop);
+        const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.42, 0.16), hairMat);
+        hairBack.position.set(0, 1.28, -0.22);
+        g.add(hairBack);
+      }
+
+      // Cute Expressive Big Eyes (for both Mikey & JJ!)
+      const whiteEye = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      [-0.13, 0.13].forEach(ex => {
+        const ew = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 0.04), whiteEye);
+        ew.position.set(ex, 1.26, 0.26);
+        const ep = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.05), pupilMat);
+        ep.position.set(ex, 1.26, 0.27);
+        g.add(ew, ep);
       });
 
-      // Hair / Hat Accessories!
-      if (role === 'mama') {
-        // Iconic Cooking Mama Pink Bandana Headscarf!
-        const bandana = new THREE.Mesh(
-          new THREE.SphereGeometry(0.39, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.62),
-          new THREE.MeshLambertMaterial({ color: 0xf472b6 })
-        );
-        bandana.position.y = 1.18;
-        g.add(bandana);
-      } else if (role === 'cooker') {
-        const hat = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.28, 0.22, 0.42, 12),
-          new THREE.MeshLambertMaterial({ color: 0xffffff })
-        );
-        hat.position.y = 1.62;
-        g.add(hat);
+      // Legs
+      const legMat = new THREE.MeshLambertMaterial({ color: isMikey ? 0x22c55e : 0x1e293b });
+      [-0.14, 0.14].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.34, 0.22), legMat);
+        leg.position.set(lx, 0.17, 0);
+        g.add(leg);
+      });
+
+      // Role Accessories: Chef Hat + Japanese Headband / Waiter Apron / VIP Golden Crown!
+      if (role === 'cooker') {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.10, 0.58), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        band.position.y = 1.46;
+        const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.40, 12), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+        hat.position.y = 1.72;
+        g.add(band, hat);
       } else if (role === 'waiter') {
-        const tie = new THREE.Mesh(
-          new THREE.BoxGeometry(0.22, 0.09, 0.08),
-          new THREE.MeshBasicMaterial({ color: 0xef4444 })
-        );
-        tie.position.set(0, 0.78, 0.24);
-        g.add(tie);
-      } else {
-        // Colorful Chibi Hair!
-        const hairColors = [0xfacc15, 0x451a03, 0x1e293b, 0xb45309];
-        const hair = new THREE.Mesh(
-          new THREE.SphereGeometry(0.38, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.56),
-          new THREE.MeshLambertMaterial({ color: hairColors[Math.floor(Math.random() * hairColors.length)] })
-        );
-        hair.position.y = 1.18;
-        g.add(hair);
+        const apron = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.08), new THREE.MeshLambertMaterial({ color: 0x1e3a8a }));
+        apron.position.set(0, 0.48, 0.19);
+        g.add(apron);
       }
 
       if (isVIP) {
-        // Spinning 3D Golden Crown + Glowing Floor Aura Ring!
-        const crown = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.24, 0.20, 0.24, 6),
-          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-        );
-        crown.position.y = 1.66;
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.20, 0.26, 6), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        crown.position.y = 1.74;
         g.add(crown);
-
-        const aura = new THREE.Mesh(
-          new THREE.RingGeometry(0.55, 0.74, 24),
-          new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
-        );
+        const aura = new THREE.Mesh(new THREE.RingGeometry(0.56, 0.74, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
         aura.rotation.x = -Math.PI / 2;
         aura.position.y = 0.05;
         g.add(aura);
@@ -734,7 +790,7 @@
     },
 
     updateCamera(targetFloor) {
-      const targetY = (targetFloor - 1) * 4.4 + 1.2;
+      const targetY = (targetFloor - 1) * this.floorH + 1.3;
       this.camera.position.x = Math.sin(this.camAngle) * Math.cos(this.camPitch) * this.camDist;
       this.camera.position.z = Math.cos(this.camAngle) * Math.cos(this.camPitch) * this.camDist + 0.5;
       this.camera.position.y = targetY + Math.sin(this.camPitch) * this.camDist;
@@ -747,7 +803,7 @@
   };
 
   /* ============================================================================
-     3. RESTAURANT TYCOON SIMULATION (FREE FLOOR 1, VIPs, WALKING STAFF & FOOD)
+     3. SIMULATION WITH REAL 1F -> 2F -> 3F STAIR CLIMBING!
      ============================================================================ */
   const Game = {
     spawned: false,
@@ -770,6 +826,8 @@
     vipCost()    { return 100 * this.vipLevel; },
     floorCost()  { return this.unlockedFloors === 1 ? 250 : 600; },
 
+    unlockedMenu() { return JP_MENU.filter(m => m.lv <= this.level); },
+
     spawnFreeRestaurant() {
       if (this.spawned) return;
       this.spawned = true;
@@ -790,25 +848,48 @@
       const slot = World.tableSlots[slotIdx % World.tableSlots.length];
       const mesh = World.make3DTable(slot.x, slot.z, floor);
       this.tables.push({
-        floor, x: slot.x, z: slot.z, y: (floor - 1) * 4.4 + 0.26,
+        floor, x: slot.x, z: slot.z, y: (floor - 1) * World.floorH + 0.26,
         mesh, customer: null, foodMesh: null, eating: false, prog: 0
       });
     },
 
+    /* Builds multi-floor waypoints so customers ACTUALLY walk up the 3D wooden stairs to 2F & 3F! */
+    buildPathToTable(targetFloor, destX, destZ) {
+      const pts = [];
+      for (let f = 1; f < targetFloor; f++) {
+        const y0 = (f - 1) * World.floorH + 0.26;
+        const y1 = f * World.floorH + 0.26;
+        pts.push({ x: World.stairBottom.x, y: y0, z: World.stairBottom.z });
+        pts.push({ x: World.stairTop.x,    y: y1, z: World.stairTop.z });
+      }
+      const yDest = (targetFloor - 1) * World.floorH + 0.26;
+      pts.push({ x: destX, y: yDest, z: destZ });
+      return pts;
+    },
+
     spawnCustomer() {
-      const empty = this.tables.find(t => !t.customer);
-      if (!empty) return;
+      const empties = this.tables.filter(t => !t.customer);
+      if (empties.length === 0) return;
+
+      // Smart multi-floor selection: prefer activeFloor (or any 2F/3F empty table) so upper floors always stay lively!
+      const onActive = empties.filter(t => t.floor === this.activeFloor);
+      const upperEmpties = empties.filter(t => t.floor > 1);
+      const pool = onActive.length > 0 ? onActive : (upperEmpties.length > 0 ? upperEmpties : empties);
+      const target = pool[Math.floor(Math.random() * pool.length)];
+
       const vipChance = Math.min(0.6, 0.18 + (this.vipLevel - 1) * 0.14);
       const isVIP = Math.random() < vipChance;
-      const charMesh = World.make3DCharacter({ role: 'customer', isVIP });
-      charMesh.position.set(-4.6, empty.y, -4.6); // Enter through the Cooking Mama doorway!
+      const character = Math.random() < 0.5 ? 'mikey' : 'jj';
+      const charMesh = World.makeMikeyOrJJ({ character, role: 'customer', isVIP });
+      // Enter through the 1F Noren doorway!
+      charMesh.position.set(-4.6, 0.26, -4.6);
 
-      empty.customer = {
+      target.customer = {
         mesh: charMesh,
         isVIP,
         seated: false,
-        destX: empty.x - 1.05,
-        destZ: empty.z
+        waypoints: this.buildPathToTable(target.floor, target.x - 1.05, target.z),
+        wpIndex: 0
       };
 
       if (isVIP) {
@@ -822,14 +903,14 @@
 
     cookDish(byCooker) {
       if (!this.spawned || this.counterPlates.length >= 8) return;
-      const plateMesh = World.make3DFoodPlate(this.level);
+      const menu = this.unlockedMenu();
+      const dish = menu[Math.floor(Math.random() * menu.length)];
+      const plateMesh = World.make3DJapaneseDish(dish.id);
       const idx = this.counterPlates.length;
-      const y = (this.activeFloor - 1) * 4.4 + 1.38;
-      plateMesh.position.set(-2.2 + (idx % 5) * 1.75, y, -3.55);
+      plateMesh.position.set(-3.4 + idx * 0.88, 1.36, -2.55);
       World.restaurantGroup.add(plateMesh);
 
-      const basePrice = 20 + (this.level - 1) * 25;
-      this.counterPlates.push({ mesh: plateMesh, price: basePrice });
+      this.counterPlates.push({ mesh: plateMesh, price: dish.price, dish });
       if (!byCooker) SFX.play(440, 680, 0.09);
       this.updateUI();
     },
@@ -837,6 +918,7 @@
     serveManual() {
       if (!this.spawned || this.counterPlates.length === 0) return;
       const t = this.tables.find(x => x.customer && x.customer.seated && !x.eating && x.customer.isVIP)
+        || this.tables.find(x => x.customer && x.customer.seated && !x.eating && x.floor === this.activeFloor)
         || this.tables.find(x => x.customer && x.customer.seated && !x.eating);
       if (!t) return;
       const plate = this.counterPlates.shift();
@@ -846,7 +928,7 @@
     },
 
     placeFoodOnTable(table, plate) {
-      plate.mesh.position.set(table.x, table.y + 0.96, table.z);
+      plate.mesh.position.set(table.x, table.y + 0.80, table.z);
       table.foodMesh = plate.mesh;
       table.platePrice = plate.price;
       table.eating = true;
@@ -857,8 +939,9 @@
       if (this.money < this.cookerCost() || this.cookers.length >= 5) return;
       this.money -= this.cookerCost();
       const idx = this.cookers.length;
-      const mesh = World.make3DCharacter({ role: 'cooker' });
-      mesh.position.set(-2.2 + idx * 1.75, 0.26, -3.4);
+      // Mikey & JJ take turns as Japanese Chefs!
+      const mesh = World.makeMikeyOrJJ({ character: idx % 2 === 0 ? 'mikey' : 'jj', role: 'cooker' });
+      mesh.position.set(-2.8 + (idx % 3) * 2.2 + (idx >= 3 ? 1.0 : 0), 0.26, -3.55);
       mesh.rotation.y = Math.PI;
       this.cookers.push({ mesh, timer: 0 });
       SFX.play(520, 920, 0.2);
@@ -868,9 +951,11 @@
     hireWaiter() {
       if (this.money < this.waiterCost() || this.waiters.length >= 5) return;
       this.money -= this.waiterCost();
-      const mesh = World.make3DCharacter({ role: 'waiter' });
-      mesh.position.set(-1.5 + this.waiters.length * 1.1, 0.26, -2.0);
-      this.waiters.push({ mesh, state: 'idle', targetTable: null, carriedPlate: null });
+      const idx = this.waiters.length;
+      // JJ & Mikey Waiters carry dishes up the stairs to 1F, 2F & 3F!
+      const mesh = World.makeMikeyOrJJ({ character: idx % 2 === 0 ? 'jj' : 'mikey', role: 'waiter' });
+      mesh.position.set(-1.4 + idx * 0.9, 0.26, -1.6);
+      this.waiters.push({ mesh, state: 'idle', targetTable: null, carriedPlate: null, waypoints: [], wpIndex: 0 });
       SFX.play(520, 920, 0.2);
       this.updateUI();
     },
@@ -908,6 +993,8 @@
       World.buildFloorStructure(this.unlockedFloors);
       this.addTableObject(this.unlockedFloors, 0);
       this.addTableObject(this.unlockedFloors, 1);
+      // Immediately send a customer climbing up the stairs to the newly unlocked floor!
+      this.spawnCustomer();
       SFX.play(520, 1320, 0.32);
       this.updateUI();
     },
@@ -921,40 +1008,53 @@
       setTimeout(() => el.remove(), 950);
     },
 
+    moveAlongWaypoints(mesh, waypoints, wpIndex, speed, dt, now) {
+      const target = waypoints[wpIndex];
+      const dx = target.x - mesh.position.x;
+      const dy = target.y - mesh.position.y;
+      const dz = target.z - mesh.position.z;
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist < 0.20) {
+        mesh.position.set(target.x, target.y, target.z);
+        return wpIndex + 1;
+      }
+      const step = speed * dt;
+      mesh.position.x += (dx / dist) * step;
+      mesh.position.y += (dy / dist) * step + Math.abs(Math.sin(now * 0.015)) * 0.012;
+      mesh.position.z += (dz / dist) * step;
+      mesh.lookAt(target.x, mesh.position.y, target.z);
+      return wpIndex;
+    },
+
     update(dt, now) {
       World.updateCamera(this.activeFloor);
       if (!this.spawned) { World.render(); return; }
 
+      // Spawn customers faster when multiple floors are open!
       this.custSpawnTimer += dt;
-      if (this.custSpawnTimer >= 2.3) {
+      const spawnInterval = Math.max(1.2, 2.2 - (this.unlockedFloors - 1) * 0.45);
+      if (this.custSpawnTimer >= spawnInterval) {
         this.custSpawnTimer = 0;
         this.spawnCustomer();
       }
 
+      // 1) Customers walk in & climb 3D stairs to 2F/3F!
       for (const t of this.tables) {
         if (!t.customer) continue;
         const c = t.customer;
         if (!c.seated) {
-          const dx = c.destX - c.mesh.position.x;
-          const dz = c.destZ - c.mesh.position.z;
-          const dist = Math.hypot(dx, dz);
-          if (dist < 0.16) {
+          c.wpIndex = this.moveAlongWaypoints(c.mesh, c.waypoints, c.wpIndex, 4.4, dt, now);
+          if (c.wpIndex >= c.waypoints.length) {
             c.seated = true;
-            c.mesh.position.set(c.destX, t.y + 0.18, c.destZ);
-            c.mesh.lookAt(t.x, t.y + 0.18, t.z);
-          } else {
-            const spd = 3.5 * dt;
-            c.mesh.position.x += (dx / dist) * spd;
-            c.mesh.position.z += (dz / dist) * spd;
-            c.mesh.position.y = t.y + Math.abs(Math.sin(now * 0.014)) * 0.12;
-            c.mesh.lookAt(c.destX, t.y, c.destZ);
+            c.mesh.position.set(t.x - 1.05, t.y + 0.06, t.z);
+            c.mesh.lookAt(t.x, t.y + 0.06, t.z);
           }
         } else if (t.eating) {
           t.prog += dt * 0.42;
-          if (t.foodMesh) t.foodMesh.rotation.y += dt * 2;
+          if (t.foodMesh) t.foodMesh.rotation.y += dt * 1.8;
           if (t.prog >= 1.0) {
             const mult = c.isVIP ? 3 : 1;
-            const earn = (t.platePrice || 20) * mult;
+            const earn = (t.platePrice || 25) * mult;
             this.money += earn;
             SFX.play(c.isVIP ? 980 : 840, c.isVIP ? 1600 : 1240, 0.14);
             this.popCoin(earn, c.isVIP);
@@ -969,15 +1069,17 @@
         }
       }
 
+      // 2) Mikey & JJ Chefs auto-cooking Japanese dishes!
       for (const ck of this.cookers) {
         ck.mesh.position.y = 0.26 + Math.abs(Math.sin(now * 0.008)) * 0.08;
         ck.timer += dt;
-        if (ck.timer >= 2.5) {
+        if (ck.timer >= 2.4) {
           ck.timer = 0;
           this.cookDish(true);
         }
       }
 
+      // 3) JJ & Mikey Waiters climb the 3D stairs carrying Japanese food to 1F, 2F & 3F!
       for (const w of this.waiters) {
         if (w.state === 'idle') {
           const waitingTable = this.tables.find(t => t.customer && t.customer.seated && !t.eating && !t.waiterAssigned && t.customer.isVIP)
@@ -986,44 +1088,30 @@
             waitingTable.waiterAssigned = true;
             w.targetTable = waitingTable;
             w.carriedPlate = this.counterPlates.shift();
+            w.waypoints = this.buildPathToTable(waitingTable.floor, waitingTable.x, waitingTable.z - 0.85);
+            w.wpIndex = 0;
             w.state = 'delivering';
-            w.mesh.position.y = waitingTable.y;
             this.updateUI();
           }
         } else if (w.state === 'delivering' && w.targetTable) {
-          const destX = w.targetTable.x;
-          const destZ = w.targetTable.z - 0.85;
-          const dx = destX - w.mesh.position.x;
-          const dz = destZ - w.mesh.position.z;
-          const dist = Math.hypot(dx, dz);
-
+          w.wpIndex = this.moveAlongWaypoints(w.mesh, w.waypoints, w.wpIndex, 5.4, dt, now);
           if (w.carriedPlate) {
-            w.carriedPlate.mesh.position.set(w.mesh.position.x, w.mesh.position.y + 1.0, w.mesh.position.z + 0.35);
+            w.carriedPlate.mesh.position.set(w.mesh.position.x, w.mesh.position.y + 0.95, w.mesh.position.z + 0.32);
           }
-
-          if (dist < 0.25) {
+          if (w.wpIndex >= w.waypoints.length) {
             this.placeFoodOnTable(w.targetTable, w.carriedPlate);
             w.targetTable.waiterAssigned = false;
+            // Reverse path back down the stairs to the 1F Sushi Counter!
+            w.waypoints = [...w.waypoints].reverse().concat([{ x: 0, y: 0.26, z: -1.6 }]);
+            w.wpIndex = 0;
             w.targetTable = null;
             w.carriedPlate = null;
             w.state = 'returning';
-          } else {
-            const spd = 4.4 * dt;
-            w.mesh.position.x += (dx / dist) * spd;
-            w.mesh.position.z += (dz / dist) * spd;
-            w.mesh.lookAt(destX, w.mesh.position.y, destZ);
           }
         } else if (w.state === 'returning') {
-          const dx = 0 - w.mesh.position.x;
-          const dz = -2.0 - w.mesh.position.z;
-          const dist = Math.hypot(dx, dz);
-          if (dist < 0.25) {
+          w.wpIndex = this.moveAlongWaypoints(w.mesh, w.waypoints, w.wpIndex, 5.6, dt, now);
+          if (w.wpIndex >= w.waypoints.length) {
             w.state = 'idle';
-          } else {
-            const spd = 4.2 * dt;
-            w.mesh.position.x += (dx / dist) * spd;
-            w.mesh.position.z += (dz / dist) * spd;
-            w.mesh.lookAt(0, w.mesh.position.y, -2.0);
           }
         }
       }
@@ -1039,10 +1127,15 @@
       document.getElementById('ui-vip-lv').textContent = `Lv.${this.vipLevel}`;
       document.getElementById('ui-plates').textContent = this.counterPlates.length;
 
+      // Japanese Menu Strip
+      document.getElementById('menu-strip').innerHTML = JP_MENU.map(m => `
+        <span class="menu-chip ${m.lv <= this.level ? '' : 'locked'}">${m.emoji} ${m.zh} $${m.price}</span>
+      `).join('');
+
       let fHTML = '';
       for (let f = 1; f <= 3; f++) {
         if (f <= this.unlockedFloors) {
-          fHTML += `<button class="floor-btn ${this.activeFloor === f ? 'active' : ''}" onclick="Game.activeFloor=${f};Game.updateUI()">🏢 ${f}F</button>`;
+          fHTML += `<button class="floor-btn ${this.activeFloor === f ? 'active' : ''}" onclick="Game.activeFloor=${f};Game.updateUI()">🏮 ${f}F</button>`;
         } else if (f === this.unlockedFloors + 1) {
           fHTML += `<button class="floor-btn locked" onclick="Game.unlockNextFloor()">🔒 開 ${f}F ($${this.floorCost()})</button>`;
         }
@@ -1051,11 +1144,11 @@
 
       const curCount = this.tables.filter(t => t.floor === this.activeFloor).length;
       const items = [
-        { label: `👨‍🍳 廚師 (${this.cookers.length}/5)`, cost: this.cookerCost(), ok: this.money >= this.cookerCost() && this.cookers.length < 5, fn: 'hireCooker()' },
-        { label: `🧑‍💼 侍應 (${this.waiters.length}/5)`, cost: this.waiterCost(), ok: this.money >= this.waiterCost() && this.waiters.length < 5, fn: 'hireWaiter()' },
+        { label: `🐢 Mikey廚師 (${this.cookers.length}/5)`, cost: this.cookerCost(), ok: this.money >= this.cookerCost() && this.cookers.length < 5, fn: 'hireCooker()' },
+        { label: `👦 JJ侍應 (${this.waiters.length}/5)`, cost: this.waiterCost(), ok: this.money >= this.waiterCost() && this.waiters.length < 5, fn: 'hireWaiter()' },
         { label: `👑 VIP 貴賓區`, cost: this.vipCost(), ok: this.money >= this.vipCost() && this.vipLevel < 4, fn: 'upgradeVIP()' },
-        { label: `🪑 加餐枱 (${curCount}/6)`, cost: this.tableCost(), ok: this.money >= this.tableCost() && curCount < 6, fn: 'buyTable()' },
-        { label: `⬆️ 升級餐廳`, cost: this.upgradeCost(), ok: this.money >= this.upgradeCost() && this.level < 5, fn: 'upgradeRestaurant()' }
+        { label: `🪑 加和式枱 (${curCount}/6)`, cost: this.tableCost(), ok: this.money >= this.tableCost() && curCount < 6, fn: 'buyTable()' },
+        { label: `⬆️ 升級餐牌`, cost: this.upgradeCost(), ok: this.money >= this.upgradeCost() && this.level < 5, fn: 'upgradeRestaurant()' }
       ];
       document.getElementById('shop-row').innerHTML = items.map(it => `
         <button class="shop-btn ${it.ok ? 'can-buy' : ''}" ${it.ok ? '' : 'disabled'} onclick="Game.${it.fn}">
