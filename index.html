@@ -209,9 +209,30 @@
       height: 6px;
       width: 100%;
       border-radius: 99px;
-      background: linear-gradient(90deg, #ef4444, #facc15);
+      background: linear-gradient(90deg, #9333ea, #ef4444, #facc15);
       transition: width 0.12s;
     }
+
+    #event-banner {
+      position: fixed;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      background: linear-gradient(135deg, #9333ea, #ef4444);
+      border: 2.5px solid #fef08a;
+      border-radius: 99px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 25;
+      white-space: nowrap;
+    }
+    #event-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
     /* 3) TOP-RIGHT: Pause (||) + Cyan/White Ammo + Weapon Preview + AUTO FIRE Checkbox */
     #top-right {
@@ -625,10 +646,11 @@
       <div id="hud-timer">01:30</div>
       <div id="hud-substatus">WAVE 1 · SCORE 0</div>
       <div id="boss-bar">
-        <div style="font-size:10px; font-weight:900; color:#facc15;">☠️ OMEGA BOSS</div>
+        <div style="font-size:10px; font-weight:900; color:#facc15;">👹 大魔怪 BOSS · DEMON KING</div>
         <div id="boss-fill"></div>
       </div>
     </div>
+    <div id="event-banner">👹 大魔怪 BOSS 出現！小心魔法攻擊！</div>
 
     <!-- TOP-RIGHT: Cyan-Ring Pause (||) + Ammo + Weapon Icon + AUTO FIRE Toggle -->
     <div id="top-right">
@@ -1105,8 +1127,8 @@
     scene: null, camera: null, renderer: null,
     raycaster: new THREE.Raycaster(),
     arenaGroup: null, gunRig: null, muzzleFlash: null,
-    enemies: [], shells: [], particles: [],
-    recoil: 0, isADS: false, reloadTilt: 0,
+    enemies: [], shells: [], particles: [], magicOrbs: [],
+    recoil: 0, isADS: false, reloadTilt: 0, nextRandomBossAt: 0,
 
     init() {
       const canvas = document.getElementById('three-canvas');
@@ -1159,48 +1181,78 @@
 
     spawnEnemy({ isBoss = false, isRival = false, name = 'Gold Coin', maxHP = 75, color = 0xfacc15 }) {
       const group = new THREE.Group();
-      // Half the previous size for crisp realistic coin proportions!
-      const scale = isBoss ? 1.15 : (isRival ? 0.62 : 0.52);
+      let ring;
 
-      if (!this.coinTex) {
-        this.coinTex = new THREE.TextureLoader().load('assets/gold_coin.png');
+      if (isBoss) {
+        // 👹 GIANT 3D DEMON MONSTER BOSS (Purple/Crimson body, Horns, Glowing Eyes, Wings & Magic Halo!)
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x581c87, emissive: 0x3b0764, emissiveIntensity: 0.45, metalness: 0.35, roughness: 0.4 });
+        const hornMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.35, metalness: 0.7, roughness: 0.25 });
+        const eyeMat  = new THREE.MeshBasicMaterial({ color: 0xff2a2a });
+        const wingMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0x450a0a, emissiveIntensity: 0.4, side: THREE.DoubleSide });
+
+        const torso = new THREE.Mesh(new THREE.DodecahedronGeometry(0.68, 0), bodyMat);
+        group.add(torso);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 14), bodyMat);
+        head.position.y = 0.72;
+        group.add(head);
+
+        [-0.32, 0.32].forEach(hx => {
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.56, 8), hornMat);
+          horn.position.set(hx, 1.15, 0);
+          horn.rotation.z = hx < 0 ? 0.45 : -0.45;
+          group.add(horn);
+        });
+
+        [-0.16, 0.16].forEach(ex => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), eyeMat);
+          eye.position.set(ex, 0.78, 0.40);
+          group.add(eye);
+        });
+
+        [-0.95, 0.95].forEach(wx => {
+          const wing = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.15, 4), wingMat);
+          wing.position.set(wx, 0.25, -0.2);
+          wing.rotation.z = wx < 0 ? 1.1 : -1.1;
+          group.add(wing);
+        });
+
+        ring = new THREE.Mesh(
+          new THREE.TorusGeometry(1.18, 0.055, 10, 32),
+          new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.9 })
+        );
+        ring.position.z = -0.35;
+        group.add(ring);
+        group.scale.setScalar(1.15);
+      } else {
+        const scale = isRival ? 0.62 : 0.52;
+        if (!this.coinTex) {
+          this.coinTex = new THREE.TextureLoader().load('assets/gold_coin.png');
+        }
+        const edgeMat = new THREE.MeshStandardMaterial({
+          color: 0xeab308, emissive: 0x713f12, emissiveIntensity: 0.28, metalness: 0.92, roughness: 0.22
+        });
+        const faceMat = new THREE.MeshStandardMaterial({
+          map: this.coinTex, emissive: 0x5c3c00, emissiveIntensity: 0.22, metalness: 0.55, roughness: 0.28
+        });
+        const coinDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.48, 0.48, 0.085, 36),
+          [edgeMat, faceMat, faceMat]
+        );
+        coinDisc.rotation.x = Math.PI / 2;
+        group.add(coinDisc);
+
+        ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.56, 0.025, 10, 28),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.0 })
+        );
+        group.add(ring);
+        group.scale.setScalar(scale);
       }
 
-      const edgeMat = new THREE.MeshStandardMaterial({
-        color: 0xeab308,
-        emissive: 0x713f12,
-        emissiveIntensity: 0.28,
-        metalness: 0.92,
-        roughness: 0.22
-      });
-      const faceMat = new THREE.MeshStandardMaterial({
-        map: this.coinTex,
-        emissive: 0x5c3c00,
-        emissiveIntensity: 0.22,
-        metalness: 0.55,
-        roughness: 0.28
-      });
-
-      // Authentic 3D Maple Leaf 9999 Fine Gold Coin (textured on both front & back faces!)
-      const coinDisc = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.48, 0.48, 0.085, 36),
-        [edgeMat, faceMat, faceMat]
-      );
-      coinDisc.rotation.x = Math.PI / 2;
-      group.add(coinDisc);
-
-      // Subtle glowing halo ring only for Boss coin (normal coins stay clean & photorealistic!)
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.56, 0.025, 10, 28),
-        new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: isBoss ? 0.85 : 0.0 })
-      );
-      group.add(ring);
-      group.scale.setScalar(scale);
-
-      const relAngle = (Math.random() - 0.5) * 0.90;
+      const relAngle = (Math.random() - 0.5) * (isBoss ? 0.55 : 0.90);
       const worldAngle = -AR.yaw + relAngle;
-      const dist = isBoss ? 8.2 : (6.5 + Math.random() * 2.5);
-      const baseY = (Math.random() - 0.25) * 1.0;
+      const dist = isBoss ? 8.0 : (6.5 + Math.random() * 2.5);
+      const baseY = isBoss ? 0.35 : (Math.random() - 0.25) * 1.0;
       group.position.set(Math.sin(worldAngle) * dist, baseY, -Math.cos(worldAngle) * dist);
 
       this.scene.add(group);
@@ -1208,13 +1260,66 @@
         id: Math.random().toString(36).slice(2),
         name, mesh: group, ring, hp: maxHP, maxHP, isBoss, isRival,
         score: 0, stunnedUntil: 0,
-        nextShot: performance.now() + 2400 + Math.random() * 1800,
+        nextShot: performance.now() + (isBoss ? 2200 : 2800 + Math.random() * 1800),
         baseAngle: worldAngle, swayPhase: Math.random() * Math.PI * 2,
-        dist, minDist: isBoss ? 3.5 : 2.1, baseY
+        dist, minDist: isBoss ? 4.2 : 2.1, baseY
       };
       group.traverse(c => { if (c.isMesh) c.userData.enemyId = enemy.id; });
       this.enemies.push(enemy);
       return enemy;
+    },
+
+    /* Boss casts a glowing 3D Magic Fireball Orb straight toward the player! */
+    spawnMagicAttack(fromPos) {
+      const orbGroup = new THREE.Group();
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 14, 12),
+        new THREE.MeshBasicMaterial({ color: 0xf0abfc })
+      );
+      const shell = new THREE.Mesh(
+        new THREE.SphereGeometry(0.36, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0x9333ea, transparent: true, opacity: 0.6 })
+      );
+      orbGroup.add(core, shell);
+      orbGroup.position.copy(fromPos);
+      this.scene.add(orbGroup);
+
+      const dir = new THREE.Vector3(0, -0.1, 0).sub(fromPos).normalize();
+      this.magicOrbs.push({ mesh: orbGroup, vel: dir.multiplyScalar(4.4), life: 3.5 });
+    },
+
+    /* 🎆 Spectacular Multi-Wave 3D Fireworks Celebration when hitting / defeating the Boss! */
+    launchFireworksCelebration(origin, waves = 6) {
+      const palette = [0xfacc15, 0xf43f5e, 0x00e5ff, 0x4ade80, 0xc084fc, 0xfb923c];
+      for (let w = 0; w < waves; w++) {
+        setTimeout(() => {
+          const burstPos = origin.clone().add(new THREE.Vector3(
+            (Math.random() - 0.5) * 3.8,
+            (Math.random() - 0.1) * 2.4,
+            (Math.random() - 0.5) * 1.4
+          ));
+          const col1 = palette[w % palette.length];
+          const col2 = palette[(w + 2) % palette.length];
+          for (let i = 0; i < 36; i++) {
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            const speed = 2.6 + Math.random() * 3.2;
+            const vel = new THREE.Vector3(
+              Math.sin(phi) * Math.cos(theta) * speed,
+              Math.cos(phi) * speed,
+              Math.sin(phi) * Math.sin(theta) * speed
+            );
+            const p = new THREE.Mesh(
+              new THREE.SphereGeometry(0.07, 6, 6),
+              new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? col1 : col2, transparent: true, opacity: 1 })
+            );
+            p.position.copy(burstPos);
+            this.scene.add(p);
+            this.particles.push({ mesh: p, vel, life: 0.95, isFirework: true });
+          }
+          SFX.hit(true);
+        }, w * 190);
+      }
     },
 
     ejectShell() {
@@ -1244,6 +1349,8 @@
       this.enemies.forEach(e => this.scene.remove(e.mesh)); this.enemies = [];
       this.shells.forEach(s => this.camera.remove(s.mesh)); this.shells = [];
       this.particles.forEach(p => this.scene.remove(p.mesh)); this.particles = [];
+      this.magicOrbs.forEach(m => this.scene.remove(m.mesh)); this.magicOrbs = [];
+      this.nextRandomBossAt = performance.now() + 10000 + Math.random() * 6000;
     },
 
     update(dt, now) {
@@ -1299,11 +1406,22 @@
         if (s.life <= 0) { this.camera.remove(s.mesh); this.shells.splice(i, 1); }
       }
 
-      // Spinning 3D Golden Coin Targets actively fly closer toward you (and respond to forward phone motion!)
+      // 👹 Randomly spawn a 3D Demon Monster Boss during battle!
+      const hasBoss = this.enemies.some(e => e.isBoss);
+      if (Game.running && !hasBoss && this.nextRandomBossAt > 0 && now >= this.nextRandomBossAt) {
+        this.nextRandomBossAt = now + 22000 + Math.random() * 10000;
+        const bossHP = 240 + Game.wave * 35;
+        this.spawnEnemy({ isBoss: true, name: '👹 大魔怪 BOSS', maxHP: bossHP });
+        document.getElementById('boss-bar').style.display = 'block';
+        document.getElementById('boss-fill').style.width = '100%';
+        Game.showEventBanner('👹 大魔怪 BOSS 出現！小心佢嘅魔法攻擊！');
+        SFX.boom();
+      }
+
+      // Spinning 3D Golden Coin Targets & Demon Boss actively fly closer toward you!
       if (AR.forwardBoost > 0) AR.forwardBoost = Math.max(0, AR.forwardBoost - dt * 2.5);
       for (const e of this.enemies) {
         if (now >= e.stunnedUntil) {
-          // Smoothly close distance toward the player so targets genuinely get closer & larger!
           const approachSpeed = (e.isBoss ? 0.45 : 0.72) + AR.forwardBoost * 0.65;
           if (e.dist > e.minDist) {
             e.dist = Math.max(e.minDist, e.dist - approachSpeed * dt);
@@ -1312,15 +1430,41 @@
           e.mesh.position.x = Math.sin(angle) * e.dist;
           e.mesh.position.z = -Math.cos(angle) * e.dist;
           e.mesh.position.y = e.baseY + Math.sin(now * 0.0025 + e.swayPhase) * 0.25;
-          // Iconic 3D Golden Coin spin!
-          e.mesh.rotation.y += dt * (e.isBoss ? 1.8 : 2.8);
-          e.ring.rotation.x += dt * 2.4;
+          if (e.isBoss) {
+            e.mesh.lookAt(0, 0, 0);
+            e.ring.rotation.z += dt * 2.5;
+          } else {
+            e.mesh.rotation.y += dt * 2.8;
+          }
 
           if (now >= e.nextShot && !Game.downed) {
-            e.nextShot = now + (e.isBoss ? 1700 : 2800 + Math.random() * 1800);
-            if (e.isRival && Math.random() < 0.45) e.score += 50;
-            else Game.takeDamage(e.isBoss ? 35 : 22);
+            e.nextShot = now + (e.isBoss ? 2500 : 3200 + Math.random() * 1800);
+            if (e.isBoss) {
+              this.spawnMagicAttack(e.mesh.position);
+            } else if (e.isRival && Math.random() < 0.45) {
+              e.score += 50;
+            } else {
+              Game.takeDamage(16);
+            }
           }
+        }
+      }
+
+      // Update Boss 3D Magic Attack Orbs flying toward the player!
+      for (let i = this.magicOrbs.length - 1; i >= 0; i--) {
+        const m = this.magicOrbs[i];
+        m.life -= dt;
+        m.mesh.position.addScaledVector(m.vel, dt);
+        m.mesh.rotation.y += dt * 6;
+        m.mesh.rotation.x += dt * 4;
+        if (m.mesh.position.length() < 1.0) {
+          this.spawnSparks(m.mesh.position, 0xc084fc, 18);
+          Game.takeDamage(26);
+          this.scene.remove(m.mesh);
+          this.magicOrbs.splice(i, 1);
+        } else if (m.life <= 0) {
+          this.scene.remove(m.mesh);
+          this.magicOrbs.splice(i, 1);
         }
       }
 
@@ -1333,12 +1477,13 @@
         }
       }
 
-      // Particles
+      // Particles & 3D Fireworks (fireworks have gentle gravity!)
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
         p.life -= dt;
+        if (p.isFirework) p.vel.y -= 2.4 * dt;
         p.mesh.position.addScaledVector(p.vel, dt);
-        p.mesh.material.opacity = Math.max(0, p.life / 0.5);
+        p.mesh.material.opacity = Math.max(0, p.life / (p.isFirework ? 0.95 : 0.5));
         if (p.life <= 0) { this.scene.remove(p.mesh); this.particles.splice(i, 1); }
       }
 
@@ -1535,17 +1680,36 @@
       UI.updateHUD();
     },
 
+    showEventBanner(msg) {
+      const b = document.getElementById('event-banner');
+      if (!b) return;
+      b.textContent = msg;
+      b.classList.add('show');
+      clearTimeout(this._ebTimer);
+      this._ebTimer = setTimeout(() => b.classList.remove('show'), 2800);
+    },
+
     hitEnemy(enemy, dmg, pos, isCrit) {
       enemy.hp -= dmg;
       SFX.hit(isCrit);
       UI.showHitmarker(dmg);
-      World3D.spawnSparks(pos, this.weapon.color, 14);
-      if (enemy.isBoss) document.getElementById('boss-fill').style.width = `${Math.max(0, (enemy.hp / enemy.maxHP) * 100)}%`;
+      World3D.spawnSparks(pos, enemy.isBoss ? 0xfacc15 : this.weapon.color, enemy.isBoss ? 22 : 14);
+      if (enemy.isBoss) {
+        document.getElementById('boss-fill').style.width = `${Math.max(0, (enemy.hp / enemy.maxHP) * 100)}%`;
+        World3D.launchFireworksCelebration(pos, 1);
+      }
 
       if (enemy.hp <= 0) {
         SFX.boom();
-        if (navigator.vibrate) navigator.vibrate([25, 25, 45]);
-        World3D.spawnSparks(pos, 0xfacc15, 32);
+        if (navigator.vibrate) navigator.vibrate([30, 30, 60]);
+        if (enemy.isBoss) {
+          document.getElementById('boss-bar').style.display = 'none';
+          World3D.launchFireworksCelebration(pos, 6);
+          this.showEventBanner('🎆 打倒大魔怪！煙花慶祝！+500 分！');
+          World3D.nextRandomBossAt = performance.now() + 18000 + Math.random() * 10000;
+        } else {
+          World3D.spawnSparks(pos, 0xfacc15, 28);
+        }
         this.score += enemy.isBoss ? 500 : 100;
 
         if (this.mode === 'ffa') {
@@ -1554,7 +1718,7 @@
         } else {
           World3D.scene.remove(enemy.mesh);
           World3D.enemies = World3D.enemies.filter(e => e.id !== enemy.id);
-          if (World3D.enemies.length === 0) setTimeout(() => { if (this.running) this.spawnWave(this.wave + 1); }, 850);
+          if (World3D.enemies.length === 0) setTimeout(() => { if (this.running) this.spawnWave(this.wave + 1); }, 950);
         }
       } else {
         this.score += dmg;
