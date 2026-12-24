@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Jayden's Restaurant Tycoon 🍽️</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: linear-gradient(180deg, #1e2952 0%, #0f162e 100%);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 10px 14px;
+    }
+
+    .money-pill {
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #111;
+      font-weight: 900;
+      font-size: 20px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.45);
+    }
+
+    /* Empty Plot Free Spawn Screen */
+    #spawn-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+      padding: 24px 12px;
+    }
+
+    .spawn-btn {
+      border: 3px solid #fff;
+      border-radius: 99px;
+      padding: 18px 34px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.65);
+      cursor: pointer;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Main Restaurant Play Area */
+    #game-area { display: none; flex-direction: column; gap: 12px; flex: 1; }
+
+    .floor-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .floor-btn {
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      padding: 7px 14px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .floor-btn.active { background: #f97316; border-color: #fff; }
+    .floor-btn.locked { background: rgba(0, 0, 0, 0.45); color: #facc15; }
+
+    /* Dining Hall Tables Grid */
+    .tables-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .table-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .table-card:active { transform: scale(0.96); }
+    .table-card.waiting { border-color: #f97316; background: rgba(249, 115, 22, 0.16); }
+    .table-card.eating  { border-color: #22c55e; background: rgba(34, 197, 94, 0.16); }
+
+    .eat-bar {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .eat-fill { height: 100%; background: #22c55e; transition: width 0.2s linear; }
+
+    /* Kitchen & Action Panel */
+    .kitchen-panel {
+      background: rgba(0, 0, 0, 0.36);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .plates-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      flex-wrap: wrap;
+      font-size: 24px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .big-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 10px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .big-btn:active { transform: scale(0.95); }
+    .btn-cook  { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .btn-serve { background: linear-gradient(135deg, #06b6d4, #0284c7); }
+
+    /* Staff & Upgrades Shop */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .shop-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .shop-btn.can-buy {
+      background: rgba(34, 197, 94, 0.35);
+      border-color: #22c55e;
+    }
+
+    .shop-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .coin-pop {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      font-size: 26px;
+      font-weight: 900;
+      color: #facc15;
+      text-shadow: 0 2px 8px #000;
+      pointer-events: none;
+      animation: floatUp 0.85s ease-out forwards;
+      z-index: 50;
+    }
+
+    @keyframes floatUp {
+      0%   { opacity: 1; transform: translate(-50%, 0) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -65px) scale(0.9); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div>
+        <div style="font-size:18px; font-weight:900;">🍽️ Jayden's Restaurant</div>
+        <div style="font-size:11px; color:#bae6fd; font-weight:700;">餐廳大亨 · Lv.<span id="ui-lv">1</span> · 👨‍🍳<span id="ui-cooks">0</span> · 🧑‍💼<span id="ui-waiters">0</span></div>
+      </div>
+      <div class="money-pill">💰 $<span id="ui-money">0</span></div>
+    </div>
+
+    <!-- Step 1: Start with $0 -> Free Spawn Restaurant Button -->
+    <div id="spawn-screen">
+      <div style="font-size:84px;">🏗️</div>
+      <div style="font-size:24px; font-weight:900;">你而家有 $0！免費建立你嘅餐廳啦！</div>
+      <div style="font-size:14px; color:#bae6fd; font-weight:700;">Start with $0! Tap the FREE button to spawn Floor 1 of your Restaurant!</div>
+      <button class="spawn-btn" onclick="Restaurant.spawnFree()">
+        🏪 免費起餐廳 (Floor 1)<br /><span style="font-size:13px;">SPAWN RESTAURANT · FREE!</span>
+      </button>
+    </div>
+
+    <!-- Step 2: Active Restaurant Floor 1 / 2 / 3 -->
+    <div id="game-area">
+      <div id="floor-bar" class="floor-bar"></div>
+      <div id="tables-grid" class="tables-grid"></div>
+
+      <div class="kitchen-panel">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#bae6fd;">
+          <span>🍳 出餐台 Ready Plates (<span id="ui-plates-cnt">0</span>/8)</span>
+          <span id="ui-staff-log">點擊煮嘢食再攞碟送餐！</span>
+        </div>
+        <div id="plates-row" class="plates-row"></div>
+        <div class="action-row">
+          <button class="big-btn btn-cook" onclick="Restaurant.cook(false)">🍳 煮嘢食 · COOK</button>
+          <button class="big-btn btn-serve" onclick="Restaurant.serve(false)">🍽️ 攞碟送餐 · SERVE</button>
+        </div>
+      </div>
+
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <script>
+  const MENU = [
+    { id: 'burger', emoji: '🍔', name: '漢堡包',   price: 20,  lv: 1 },
+    { id: 'fries',  emoji: '🍟', name: '黃金薯條', price: 30,  lv: 1 },
+    { id: 'pizza',  emoji: '🍕', name: '芝士薄餅', price: 55,  lv: 2 },
+    { id: 'ramen',  emoji: '🍜', name: '拉麵',     price: 85,  lv: 3 },
+    { id: 'sushi',  emoji: '🍣', name: '壽司拼盤', price: 130, lv: 4 },
+    { id: 'cake',   emoji: '🎂', name: '黃金蛋糕', price: 220, lv: 5 }
+  ];
+
+  const CUSTOMERS = ['👦', '👧', '👩', '👨', '🧒', '👵', '🐻', '🐱'];
+
+  const SFX = {
+    ctx: null,
+    tone(f1, f2, dur) {
+      try {
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur);
+      } catch (_) {}
+    }
+  };
+
+  const Restaurant = {
+    spawned: false,
+    money: 0,
+    level: 1,
+    unlockedFloors: 1,
+    activeFloor: 1,
+    cookers: 0,
+    waiters: 0,
+    plates: [],
+    tables: [],
+    cookAccum: 0,
+    waiterAccum: 0,
+    custAccum: 0,
+
+    availableMenu() { return MENU.filter(m => m.lv <= this.level); },
+    tableCost()  { return 40 + this.tables.length * 35; },
+    cookerCost() { return 50 + this.cookers * 65; },
+    waiterCost() { return 60 + this.waiters * 75; },
+    upgradeCost(){ return 100 * this.level; },
+    floorCost()  { return this.unlockedFloors === 1 ? 250 : 600; },
+
+    spawnFree() {
+      this.spawned = true;
+      this.unlockedFloors = 1;
+      this.activeFloor = 1;
+      this.tables = [
+        { id: 1, floor: 1, seat: 1, cust: null, dish: null, eating: false, prog: 0 },
+        { id: 2, floor: 1, seat: 2, cust: null, dish: null, eating: false, prog: 0 }
+      ];
+      document.getElementById('spawn-screen').style.display = 'none';
+      document.getElementById('game-area').style.display = 'flex';
+      SFX.tone(520, 1040, 0.25);
+      this.spawnCustomer();
+      this.render();
+    },
+
+    spawnCustomer() {
+      const empty = this.tables.find(t => !t.cust);
+      if (!empty) return;
+      const menu = this.availableMenu();
+      empty.cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      empty.dish = menu[Math.floor(Math.random() * menu.length)];
+      empty.eating = false;
+      empty.prog = 0;
+    },
+
+    cook(byCooker) {
+      if (!this.spawned || this.plates.length >= 8) return;
+      const waiting = this.tables.find(t => t.cust && !t.eating && t.dish);
+      const menu = this.availableMenu();
+      const dish = waiting ? waiting.dish : menu[Math.floor(Math.random() * menu.length)];
+      this.plates.push(dish);
+      if (!byCooker) SFX.tone(420, 680, 0.08);
+      else document.getElementById('ui-staff-log').textContent = `👨‍🍳 廚師煮好咗 ${dish.emoji} ${dish.name}!`;
+      this.render();
+    },
+
+    serve(byWaiter) {
+      if (!this.spawned || this.plates.length === 0) return;
+      const t = this.tables.find(x => x.cust && !x.eating);
+      if (!t) return;
+      let pIdx = this.plates.findIndex(p => t.dish && p.id === t.dish.id);
+      if (pIdx < 0) pIdx = 0;
+      const dish = this.plates.splice(pIdx, 1)[0];
+      t.dish = dish;
+      t.eating = true;
+      t.prog = 0;
+      if (!byWaiter) SFX.tone(680, 980, 0.1);
+      else document.getElementById('ui-staff-log').textContent = `🧑‍💼 侍應攞咗 ${dish.emoji} 俾 ${t.floor}F 客人食!`;
+      this.render();
+    },
+
+    buyCooker() {
+      if (this.money < this.cookerCost() || this.cookers >= 5) return;
+      this.money -= this.cookerCost();
+      this.cookers++;
+      SFX.tone(520, 920, 0.2);
+      document.getElementById('ui-staff-log').textContent = `👨‍🍳 請咗第 ${this.cookers} 位廚師自動煮嘢食！`;
+      this.render();
+    },
+
+    buyWaiter() {
+      if (this.money < this.waiterCost() || this.waiters >= 5) return;
+      this.money -= this.waiterCost();
+      this.waiters++;
+      SFX.tone(520, 920, 0.2);
+      document.getElementById('ui-staff-log').textContent = `🧑‍💼 請咗第 ${this.waiters} 位侍應自動攞碟送餐！`;
+      this.render();
+    },
+
+    buyTable() {
+      const floorTables = this.tables.filter(t => t.floor === this.activeFloor);
+      if (this.money < this.tableCost() || floorTables.length >= 6) return;
+      this.money -= this.tableCost();
+      this.tables.push({ id: Date.now(), floor: this.activeFloor, seat: floorTables.length + 1, cust: null, dish: null, eating: false, prog: 0 });
+      SFX.tone(480, 760, 0.14);
+      this.render();
+    },
+
+    upgrade() {
+      if (this.money < this.upgradeCost() || this.level >= 5) return;
+      this.money -= this.upgradeCost();
+      this.level++;
+      SFX.tone(520, 1200, 0.3);
+      document.getElementById('ui-staff-log').textContent = `🎉 餐廳升上 Lv.${this.level}！解鎖新美食！`;
+      this.render();
+    },
+
+    unlockFloor() {
+      if (this.money < this.floorCost() || this.unlockedFloors >= 3) return;
+      this.money -= this.floorCost();
+      this.unlockedFloors++;
+      this.activeFloor = this.unlockedFloors;
+      this.tables.push({ id: Date.now() + 1, floor: this.unlockedFloors, seat: 1, cust: null, dish: null, eating: false, prog: 0 });
+      this.tables.push({ id: Date.now() + 2, floor: this.unlockedFloors, seat: 2, cust: null, dish: null, eating: false, prog: 0 });
+      SFX.tone(520, 1320, 0.32);
+      this.render();
+    },
+
+    popCoin(amt) {
+      const el = document.createElement('div');
+      el.className = 'coin-pop';
+      el.textContent = `💰 +$${amt}`;
+      el.style.left = `calc(50% + ${(Math.random() - 0.5) * 100}px)`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    },
+
+    tick() {
+      if (!this.spawned) return;
+      const dt = 0.25;
+      this.custAccum += dt;
+      if (this.custAccum >= 2.0) { this.custAccum = 0; this.spawnCustomer(); }
+
+      if (this.cookers > 0) {
+        this.cookAccum += dt * this.cookers;
+        if (this.cookAccum >= 2.3) { this.cookAccum = 0; this.cook(true); }
+      }
+
+      if (this.waiters > 0) {
+        this.waiterAccum += dt * this.waiters;
+        if (this.waiterAccum >= 1.8) { this.waiterAccum = 0; this.serve(true); }
+      }
+
+      let changed = false;
+      for (const t of this.tables) {
+        if (t.eating) {
+          t.prog += dt * 0.45;
+          changed = true;
+          if (t.prog >= 1) {
+            const earn = (t.dish ? t.dish.price : 20) + (this.level - 1) * 10;
+            this.money += earn;
+            t.cust = null; t.dish = null; t.eating = false; t.prog = 0;
+            SFX.tone(880, 1320, 0.12);
+            this.popCoin(earn);
+          }
+        }
+      }
+      if (changed || this.custAccum === 0) this.render();
+    },
+
+    render() {
+      document.getElementById('ui-money').textContent = this.money;
+      document.getElementById('ui-lv').textContent = this.level;
+      document.getElementById('ui-cooks').textContent = this.cookers;
+      document.getElementById('ui-waiters').textContent = this.waiters;
+      document.getElementById('ui-plates-cnt').textContent = this.plates.length;
+      document.getElementById('plates-row').textContent = this.plates.map(p => p.emoji).join(' ') || '（空 Empty — 撳「煮嘢食」）';
+
+      // Floors bar
+      let fHTML = '';
+      for (let f = 1; f <= 3; f++) {
+        if (f <= this.unlockedFloors) {
+          fHTML += `<button class="floor-btn ${this.activeFloor === f ? 'active' : ''}" onclick="Restaurant.activeFloor=${f};Restaurant.render()">🏢 Floor ${f} (${f}樓)</button>`;
+        } else if (f === this.unlockedFloors + 1) {
+          fHTML += `<button class="floor-btn locked" onclick="Restaurant.unlockFloor()">🔒 開 Floor ${f} ($${this.floorCost()})</button>`;
+        }
+      }
+      document.getElementById('floor-bar').innerHTML = fHTML;
+
+      // Current floor tables
+      const curTables = this.tables.filter(t => t.floor === this.activeFloor);
+      document.getElementById('tables-grid').innerHTML = curTables.map(t => {
+        const cls = t.eating ? 'eating' : (t.cust ? 'waiting' : '');
+        const inner = t.cust
+          ? `<div style="font-size:38px;">${t.cust}</div>
+             ${t.eating
+               ? `<div class="eat-bar"><div class="eat-fill" style="width:${Math.min(100, t.prog * 100)}%"></div></div><div style="font-size:11px;color:#4ade80;font-weight:800;">😋 食緊...</div>`
+               : `<div style="font-size:12px;color:#fb923c;font-weight:900;">🙋 想食 ${t.dish.emoji} $${t.dish.price}</div>`}`
+          : `<div style="font-size:28px;opacity:0.35;">✨</div><div style="font-size:11px;opacity:0.55;">空枱 Empty</div>`;
+        return `<div class="table-card ${cls}" onclick="Restaurant.serve(false)">
+          <div style="font-size:11px;font-weight:800;opacity:0.8;">🪑 ${t.floor}F 餐枱 #${t.seat}</div>
+          ${inner}
+        </div>`;
+      }).join('');
+
+      // Shop buttons
+      const floorCount = curTables.length;
+      const items = [
+        { label: `👨‍🍳 請廚師 Cooker (${this.cookers}/5)`, cost: this.cookerCost(), ok: this.money >= this.cookerCost() && this.cookers < 5, fn: 'buyCooker()' },
+        { label: `🧑‍💼 請侍應 Waiter (${this.waiters}/5)`, cost: this.waiterCost(), ok: this.money >= this.waiterCost() && this.waiters < 5, fn: 'buyWaiter()' },
+        { label: `🪑 加餐枱 Add Table (${floorCount}/6)`, cost: this.tableCost(), ok: this.money >= this.tableCost() && floorCount < 6, fn: 'buyTable()' },
+        { label: `⬆️ 升級餐廳 Lv.${this.level + 1}`, cost: this.upgradeCost(), ok: this.money >= this.upgradeCost() && this.level < 5, fn: 'upgrade()' }
+      ];
+      document.getElementById('shop-grid').innerHTML = items.map(it => `
+        <button class="shop-btn ${it.ok ? 'can-buy' : ''}" ${it.ok ? '' : 'disabled'} onclick="Restaurant.${it.fn}">
+          <span>${it.label}</span>
+          <span style="color:#facc15;font-size:14px;">$${it.cost}</span>
+        </button>
+      `).join('');
+    }
+  };
+
+  setInterval(() => Restaurant.tick(), 250);
+  </script>
+</body>
+</html>
